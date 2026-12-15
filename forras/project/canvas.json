@@ -1,0 +1,153 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-14T13:30:00Z"
+ },
+ "title": "Izomtérkép – konditerem demó, 5 változat",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 5650,
+   "title": "1 · Edzés (főoldal)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A4-Naptar.dc.html": {
+   "x": 1520,
+   "y": 0,
+   "w": 1440,
+   "h": 1800,
+   "title": "2 · Naptár",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A5-Meres.dc.html": {
+   "x": 3040,
+   "y": 0,
+   "w": 1440,
+   "h": 2300,
+   "title": "3 · Mérés",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A6-Etkezes.dc.html": {
+   "x": 4560,
+   "y": 0,
+   "w": 1440,
+   "h": 3150,
+   "title": "4 · Étkezés",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A7-Cikkek.dc.html": {
+   "x": 6080,
+   "y": 0,
+   "w": 1440,
+   "h": 1700,
+   "title": "5 · Cikkek",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A8-Gepek.dc.html": {
+   "x": 7600,
+   "y": 0,
+   "w": 1440,
+   "h": 5250,
+   "title": "6 · Gépek",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "A9-Utmutato.dc.html": {
+   "x": 9120,
+   "y": 0,
+   "w": 1440,
+   "h": 3650,
+   "title": "7 · Útmutató",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "V2-Teremtabla.dc.html": {
+   "x": 0,
+   "y": 6350,
+   "w": 1440,
+   "h": 4000,
+   "title": "2 · Esti narancs",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "V3-Wellness.dc.html": {
+   "x": 1520,
+   "y": 6350,
+   "w": 1440,
+   "h": 4000,
+   "title": "3 · Naphegyi alkony",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "V4-Edzofuzet.dc.html": {
+   "x": 3040,
+   "y": 6350,
+   "w": 1440,
+   "h": 3900,
+   "title": "4 · Alkalmazás-első",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "V5-Adat.dc.html": {
+   "x": 4560,
+   "y": 6350,
+   "w": 1440,
+   "h": 4300,
+   "title": "5 · Termeknek",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "P1-Plakat.dc.html": {
+   "x": 10640,
+   "y": 0,
+   "w": 794,
+   "h": 1123,
+   "title": "8 · Nyomtatható tájékoztató (A4)",
+   "print": "flow",
+   "paper": "a4"
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "A4-Naptar.dc.html",
+  "A5-Meres.dc.html",
+  "A6-Etkezes.dc.html",
+  "A7-Cikkek.dc.html",
+  "A8-Gepek.dc.html",
+  "A9-Utmutato.dc.html",
+  "V2-Teremtabla.dc.html",
+  "V3-Wellness.dc.html",
+  "V4-Edzofuzet.dc.html",
+  "V5-Adat.dc.html",
+  "P1-Plakat.dc.html"
+ ],
+ "notes": {
+  "cim": {
+   "x": 0,
+   "y": -320,
+   "text": "Izomtérkép alkalmazás · 7 képernyő, mind kattintható",
+   "kind": "title1",
+   "maxW": 4000
+  },
+  "regi": {
+   "x": 0,
+   "y": 6030,
+   "text": "Korábbi változatok (2–5)",
+   "kind": "title1",
+   "maxW": 3000
+  }
+ },
+ "designSystems": []
+}

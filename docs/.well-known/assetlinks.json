@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "hu.kondiedzo.app",
+      "sha256_cert_fingerprints": [
+        "31:12:88:C1:A7:A1:28:4E:5C:7B:EC:E0:2D:ED:F4:FA:A3:F6:CA:AE:A0:BF:F0:1A:D5:C1:25:15:D3:5A:EA:7F"
+      ]
+    }
+  }
+]

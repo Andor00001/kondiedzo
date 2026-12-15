@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Izomtérkép – Naphegyi alkony</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.8}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #9A7442;outline-offset:2px}
+
+</style>
+</helmet>
+<div style="font-family: 'Manrope', sans-serif; background: #EAE4D8; color: #1F2C24">
+<section style="position: relative; min-height: 820px; color: #F6F2EA; display: flex; flex-direction: column; overflow: hidden"><img src="/_blob/15716b85b08465cf807b47b7a00f9605" alt="Csendes edzőterem nagy ablakokkal, alkonyati tetőkre néző kilátással" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover"><div aria-hidden="true" style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14,22,18,0.62) 0%, rgba(14,22,18,0.25) 45%, rgba(14,22,18,0) 70%)"></div>
+<header style="position: relative; padding: 24px 36px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px"><strong style="font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: 30px">Izomtérkép</strong><a href="#terv-v3" style="text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 22px; border-radius: 999px; border: 1px solid #F6F2EA; font-weight: 600; font-size: 14px">Személyes tervem</a></header>
+<div style="position: relative; padding: 24px 36px; max-width: 820px"><p style="margin: 0 0 14px; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase">Oxygen Wellness Naphegy</p><h1 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: clamp(52px, 6.6vw, 104px); line-height: 0.98">A bérleted mellé most egy <em>csendes</em> személyi edző is jár.</h1></div></section>
+<section style="background: #1F2C24; color: #EAE4D8"><div style="max-width: 1240px; margin: 0 auto; padding: 40px 24px; display: flex; flex-wrap: wrap; gap: 40px; justify-content: space-between; align-items: center"><p style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: 30px; max-width: 30ch; line-height: 1.2">Megmondod, mely izmaidra figyelnél. A terem saját gépeiből kapsz tervet mára, egy hétre vagy egy hónapra.</p><a href="#terv-v3" style="text-decoration: none; min-height: 52px; display: inline-flex; align-items: center; padding: 0 28px; border-radius: 999px; background: #9A7442; color: #FFFFFF; font-weight: 600">Kezdjük</a></div></section>
+<section id="terv-v3" style="background: #EAE4D8; color: #1F2C24"><div style="max-width: 1240px; margin: 0 auto; padding: 88px 24px 40px"><p style="margin: 0 0 12px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #55615A">A testtérkép</p><h2 style="margin: 0 0 40px; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: clamp(44px, 5vw, 76px); line-height: 1">Bökj rá, mit edzenél.</h2><div style="display: flex; flex-wrap: wrap; gap: 56px; align-items: flex-start"><div style="flex: 1 1 520px; min-width: 0"><div style="display: flex; flex-wrap: wrap; gap: 16px; justify-content: center"><figure style="margin: 0; flex: 1 1 220px; max-width: 320px; min-width: 0"><div style="position: relative"><img src="/_blob/0083a875a380bc254af03551f351c857" alt="Sportoló teste elölről, rajta kattintható izompontok" style="display: block; width: 100%; height: auto"><sc-for list="{{spotsF}}" as="s" hint-placeholder-count="6"><button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" aria-label="{{s.n}}" style="position: absolute; left: {{s.x}}; top: {{s.y}}; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span style="display: block; width: 16px; height: 16px; margin: 14px; box-sizing: border-box; border-radius: 50%; background: {{s.dot}}; border: 3px solid {{s.bd}}"></span><span style="position: absolute; top: 50%; {{s.lpos}}; transform: translateY(-50%); white-space: nowrap; padding: 3px 8px; font-size: 12px; font-weight: {{s.fw}}; letter-spacing: 0.02em; background: {{s.lb}}; color: {{s.lf}}">{{s.n}}</span></button></sc-for></div><figcaption style="margin: 8px 0 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #55615A">Elölről</figcaption></figure><figure style="margin: 0; flex: 1 1 220px; max-width: 320px; min-width: 0"><div style="position: relative"><img src="/_blob/7660adf83965b0b639653a1b0c658b8e" alt="Sportoló teste hátulról, rajta kattintható izompontok" style="display: block; width: 100%; height: auto"><sc-for list="{{spotsB}}" as="s" hint-placeholder-count="6"><button type="button" onClick="{{s.pick}}" aria-pressed="{{s.pressed}}" aria-label="{{s.n}}" style="position: absolute; left: {{s.x}}; top: {{s.y}}; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 0; background: transparent; cursor: pointer"><span style="display: block; width: 16px; height: 16px; margin: 14px; box-sizing: border-box; border-radius: 50%; background: {{s.dot}}; border: 3px solid {{s.bd}}"></span><span style="position: absolute; top: 50%; {{s.lpos}}; transform: translateY(-50%); white-space: nowrap; padding: 3px 8px; font-size: 12px; font-weight: {{s.fw}}; letter-spacing: 0.02em; background: {{s.lb}}; color: {{s.lf}}">{{s.n}}</span></button></sc-for></div><figcaption style="margin: 8px 0 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #55615A">Hátulról</figcaption></figure></div></div><div style="flex: 1 1 440px; min-width: 0"><div style="display: flex; flex-direction: column; gap: 26px">
+<div><p style="margin: 0 0 10px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #55615A; font-family: 'Manrope', sans-serif; font-weight: 600">1 · Melyik izmokat edzed? <span style="color: #1F2C24">({{count}})</span></p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{muscles}}" as="m" hint-placeholder-count="4"><button type="button" onClick="{{m.pick}}" aria-pressed="{{m.pressed}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{m.bd}}; background: {{m.bg}}; color: {{m.fg}}; font: inherit; font-size: 15px; cursor: pointer">{{m.n}}</button></sc-for></div></div>
+<div><p style="margin: 0 0 10px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #55615A; font-family: 'Manrope', sans-serif; font-weight: 600">2 · Mi a célod?</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{goals}}" as="g" hint-placeholder-count="4"><button type="button" onClick="{{g.pick}}" aria-pressed="{{g.pressed}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{g.bd}}; background: {{g.bg}}; color: {{g.fg}}; font: inherit; font-size: 15px; cursor: pointer">{{g.n}}</button></sc-for></div></div>
+<div><p style="margin: 0 0 10px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #55615A; font-family: 'Manrope', sans-serif; font-weight: 600">3 · Mennyi időre kérsz tervet?</p><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{hz}}" as="h" hint-placeholder-count="4"><button type="button" onClick="{{h.pick}}" aria-pressed="{{h.pressed}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{h.bd}}; background: {{h.bg}}; color: {{h.fg}}; font: inherit; font-size: 15px; cursor: pointer">{{h.n}}</button></sc-for></div><sc-if value="{{showDays}}" hint-placeholder-val="{{true}}"><div style="margin-top: 10px"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{dayOpts}}" as="d" hint-placeholder-count="4"><button type="button" onClick="{{d.pick}}" aria-pressed="{{d.pressed}}" style="min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid {{d.bd}}; background: {{d.bg}}; color: {{d.fg}}; font: inherit; font-size: 15px; cursor: pointer">{{d.n}}</button></sc-for></div></div></sc-if></div>
+<div><label for="terem-v3" style="margin: 0 0 10px; font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #55615A; font-family: 'Manrope', sans-serif; font-weight: 600; display: block">4 · Melyik teremben?</label><select id="terem-v3" style="min-height: 44px; width: 100%; max-width: 420px; padding: 0 12px; border-radius: 999px; border: 1.5px solid #9AA197; background: #F6F2EA; color: #1F2C24; font: inherit; font-size: 15px"><option>Oxygen Wellness Naphegy · Budapest I.</option><option disabled>További termek hamarosan</option></select></div>
+</div></div></div><div style="margin-top: 56px"><div style="display: flex; flex-direction: column; gap: 20px">
+<sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 24px; border: 1.5px dashed #9AA197; border-radius: 2px; color: #55615A">Jelölj ki legalább egy izomcsoportot, és itt megjelenik a terv.</p></sc-if>
+<sc-if value="{{hasPlan}}" hint-placeholder-val="{{true}}">
+<h3 style="margin: 0; font-family: 'Instrument Serif', serif; font-size: 30px; font-weight: 400; color: #1F2C24">{{planTitle}}</h3>
+<sc-if value="{{showWeeks}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-wrap: wrap; gap: 10px"><sc-for list="{{weeks}}" as="w" hint-placeholder-count="4"><div style="flex: 1 1 200px; padding: 14px 16px; border-top: 3px solid #9A7442; background: #F6F2EA"><strong style="font-family: 'Manrope', sans-serif; font-size: 13px; color: #1F2C24">{{w.w}}</strong><p style="margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: #1F2C24">{{w.t}}</p></div></sc-for></div></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 16px"><sc-for list="{{days}}" as="d" hint-placeholder-count="3"><div style="background: #F6F2EA; border: 1px solid #9AA197; border-radius: 2px; padding: 22px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 260px; min-width: 0">
+<div style="display: flex; justify-content: space-between; gap: 10px; align-items: baseline"><strong style="font-family: 'Instrument Serif', serif; font-size: 20px; color: #1F2C24">{{d.name}}</strong><span style="font-family: 'Manrope', sans-serif; font-size: 12px; color: #55615A; text-align: right">{{d.focus}}</span></div>
+<ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px"><sc-for list="{{d.items}}" as="it" hint-placeholder-count="4"><li style="color: #1F2C24"><div style="font-weight: 600; font-size: 15px">{{it.n}}</div><div style="font-size: 13px; color: #55615A">{{it.dose}} · {{it.musc}}</div></li></sc-for></ol>
+</div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px">
+<div style="flex: 2 1 340px; padding: 18px 20px; background: #F6F2EA; border-radius: 2px; border: 1px solid #9AA197"><p style="margin: 0 0 6px; font-family: 'Manrope', sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #55615A">Étkezés a célhoz</p><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #1F2C24">{{food}}</p><p style="margin: 8px 0 0; font-size: 13px; color: #55615A">Betegség, gyógyszer vagy várandósság esetén előbb orvos vagy dietetikus.</p></div>
+<sc-if value="{{fatNote}}" hint-placeholder-val="{{false}}"><div style="flex: 1 1 280px; padding: 18px 20px; border: 1.5px solid #9A7442; border-radius: 2px"><p style="margin: 0 0 6px; font-family: 'Manrope', sans-serif; font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: #1F2C24">Őszintén a hasi zsírról</p><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #1F2C24">Egy testrészről célzottan nem lehet zsírt égetni. A hasgép az izmot erősíti, a zsír az egész testről megy le: kardióval és étrenddel.</p></div></sc-if>
+</div>
+</sc-if></div></div></div></section>
+<section style="background: #DCD4C5"><div style="max-width: 1240px; margin: 0 auto; padding: 96px 24px"><h2 style="margin: 0 0 48px; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: clamp(40px, 4.4vw, 64px)">Három lépés, és már a gépnél vagy.</h2><div style="display: flex; flex-wrap: wrap; gap: 32px"><div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px"><img src="/_blob/bde7df9eb581cf6a2ec3726819c7c0c8" alt="" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block"><span style="font-size: 13px; letter-spacing: 0.16em; color: #7A5C33">01</span><h3 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: 32px">A terem lefotózza a gépeit</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33413A">Minden gép kap egy fotót és egy címkét: melyik izmot dolgoztatja elsősorban és másodsorban. A gyártói adatlapból előtöltjük, az edző hagyja jóvá.</p></div><div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px"><img src="/_blob/da09adcc98b04a0a7211cbf6cfb21918" alt="" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block"><span style="font-size: 13px; letter-spacing: 0.16em; color: #7A5C33">02</span><h3 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: 32px">Te kiválasztod, mit edzel</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33413A">A testen rábökhetsz az izmokra, megadod a célodat, és hogy mára, egy hétre vagy egy hónapra kérsz tervet.</p></div><div style="flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 14px"><img src="/_blob/3e7e68024c332641159580534ebfe09d" alt="" style="width: 100%; aspect-ratio: 3 / 4; object-fit: cover; display: block"><span style="font-size: 13px; letter-spacing: 0.16em; color: #7A5C33">03</span><h3 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: 32px">Csak a te termed gépeiből</h3><p style="margin: 0; font-size: 16px; line-height: 1.55; color: #33413A">Olyan gépet nem kapsz, ami nem áll ott. A gépre ragasztott kód megmutatja az ülésmagasságot és a mozdulatot.</p></div></div></div></section>
+<section id="termek-v3" style="display: flex; flex-wrap: wrap; background: #1F2C24; color: #EAE4D8"><div style="flex: 1 1 480px; padding: 88px max(24px, calc((100vw - 1240px) / 2)) 88px max(24px, calc((100vw - 1240px) / 2)); display: flex; flex-direction: column; gap: 28px; justify-content: center"><p style="margin: 0; font-size: 13px; letter-spacing: 0.16em; text-transform: uppercase; color: #C9A774">Prémium termeknek</p><h2 style="margin: 0; font-family: 'Instrument Serif', serif; font-weight: 400; letter-spacing: -0.01em; font-size: clamp(40px, 4.4vw, 64px); line-height: 1.02">A tag ideje drága. A tiéd is.</h2><ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px"><li style="display: flex; gap: 14px; font-size: 18px; line-height: 1.45; color: #EAE4D8; padding-bottom: 14px; border-bottom: 1px solid currentColor"><span aria-hidden="true" style="flex: none; color: #C9A774; font-weight: 700">—</span><span style="opacity: 0.95">A terem nevén és színeivel fut</span></li><li style="display: flex; gap: 14px; font-size: 18px; line-height: 1.45; color: #EAE4D8; padding-bottom: 14px; border-bottom: 1px solid currentColor"><span aria-hidden="true" style="flex: none; color: #C9A774; font-weight: 700">—</span><span style="opacity: 0.95">Gépleltár egy nap alatt: fotó és címke gépenként</span></li><li style="display: flex; gap: 14px; font-size: 18px; line-height: 1.45; color: #EAE4D8; padding-bottom: 14px; border-bottom: 1px solid currentColor"><span aria-hidden="true" style="flex: none; color: #C9A774; font-weight: 700">—</span><span style="opacity: 0.95">Az edző jóváhagyja és felülírhatja a terveket</span></li><li style="display: flex; gap: 14px; font-size: 18px; line-height: 1.45; color: #EAE4D8; padding-bottom: 14px; border-bottom: 1px solid currentColor"><span aria-hidden="true" style="flex: none; color: #C9A774; font-weight: 700">—</span><span style="opacity: 0.95">Látod, melyik gépre van igény és melyik áll</span></li><li style="display: flex; gap: 14px; font-size: 18px; line-height: 1.45; color: #EAE4D8; padding-bottom: 14px; border-bottom: 1px solid currentColor"><span aria-hidden="true" style="flex: none; color: #C9A774; font-weight: 700">—</span><span style="opacity: 0.95">Jelzést kapsz, ha egy tag két hete nem jött</span></li></ul><p style="margin: 0; font-size: 16px; color: #BFC4BC">Havidíj termenként: [ÁR] · Bevezetés: [ÁR]</p></div><img src="/_blob/810fa51636ed686b9cd9c224ece38a58" alt="Nő csípőtoló gépen, ablakfényben" style="flex: 1 1 420px; min-width: 0; min-height: 560px; object-fit: cover; display: block"></section>
+<footer style="background: #16201A; color: #BFC4BC; padding: 40px 24px"><div style="max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 20px; font-size: 13px; line-height: 1.6"><p style="margin: 0; max-width: 760px; opacity: 0.85">Demó. Az Oxygen Wellness Naphegy itt a próbaterem megjelölése, ez nem a terem hivatalos oldala. A fotók illusztrációk, a géplista minta: a valódi a teremben készült fotók után kerül be. A terv általános edzési javaslat, nem orvosi tanács. Egészségadatot csak kifejezett hozzájárulással kezelünk.</p><p style="margin: 0">Izomtérkép · [CÉGNÉV] · [E-MAIL]</p></div></footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4000}}'>
+
+class Component extends DCLogic {
+  constructor(props){ super(props); this.state = { sel: { mell: true, hat: true, comb: true }, goal: 'izom', hz: 'het', days: 3 }; }
+  renderVals() {
+    const P = {"on": "#9A7442", "onFg": "#FFFFFF", "off": "#CFC7B8", "chip": "#F6F2EA", "ink": "#1F2C24", "line": "#9AA197"}, s = this.state;
+    const M = [['mell','Mell'],['vall','Váll'],['hat','Hát'],['bicepsz','Bicepsz'],['tricepsz','Tricepsz'],['has','Has'],['derek','Derék'],['farizom','Farizom'],['comb','Elülső comb'],['hcomb','Hátsó comb'],['vadli','Vádli']];
+    const G = [
+      ['Mellgép (ülő nyomás)',['mell','tricepsz','vall']],['Pillangógép',['mell']],['Fekvenyomó pad, rúddal',['mell','tricepsz']],
+      ['Vállból nyomó gép',['vall','tricepsz']],['Oldalemelés kézisúlyzóval',['vall']],
+      ['Lehúzógép',['hat','bicepsz']],['Ülő evezés kábelen',['hat','bicepsz']],
+      ['Bicepszgép',['bicepsz']],['Kábeles bicepszhajlítás',['bicepsz']],
+      ['Tricepsz letolás kábelen',['tricepsz']],['Tolódzkodó gép',['tricepsz','mell']],
+      ['Hasprés gép',['has']],['Lábemelés korláton',['has']],
+      ['Hiperextenziós pad',['derek','farizom','hcomb']],
+      ['Csípőtoló gép',['farizom','hcomb']],['Kábeles hátrarúgás',['farizom']],
+      ['Lábtoló gép',['comb','farizom']],['Lábnyújtó gép',['comb']],
+      ['Ülő lábhajlító gép',['hcomb']],['Román felhúzás kézisúlyzóval',['hcomb','farizom','derek']],
+      ['Álló vádligép',['vadli']]
+    ];
+    const name = id => M.find(x => x[0] === id)[1];
+    const tog = id => () => { const sel = { ...this.state.sel }; if (sel[id]) delete sel[id]; else sel[id] = true; this.setState({ sel }); };
+    const look = on => ({ pressed: on ? 'true' : 'false', bg: on ? P.on : P.chip, fg: on ? P.onFg : P.ink, bd: on ? P.on : P.line });
+    const muscles = M.map(([id, n]) => ({ n, pick: tog(id), ...look(!!s.sel[id]) }));
+    const c = {}; M.forEach(([id]) => { c[id] = s.sel[id] ? P.on : P.off; });
+    const chips = (arr, key) => arr.map(([v, n]) => ({ n, pick: () => this.setState({ [key]: v }), ...look(s[key] === v) }));
+
+    const SP = [['vall',32,22,'l','f'],['vall',66,22,'r','f'],['mell',42,27,'r','f'],['bicepsz',31,32,'l','f'],['has',50,37,'r','f'],['comb',57,66,'r','f'],
+      ['hat',39,29,'r','b'],['vall',67,22,'r','b'],['tricepsz',27,33,'l','b'],['derek',50,39,'r','b'],['farizom',58,52,'r','b'],['hcomb',42,66,'l','b'],['vadli',61,77,'r','b']];
+    const spot = ([id, x, y, sd]) => { const on = !!s.sel[id]; return { n: name(id), pick: tog(id), pressed: on ? 'true' : 'false', x: x + '%', y: y + '%',
+      lpos: sd === 'l' ? 'right: 38px' : 'left: 38px', dot: on ? P.on : '#FFFFFF', bd: on ? '#FFFFFF' : P.on, lb: on ? P.on : 'rgba(255,255,255,0.92)', lf: on ? P.onFg : '#141414', fw: on ? '700' : '500' }; };
+    const spotsF = SP.filter(q => q[4] === 'f').map(spot), spotsB = SP.filter(q => q[4] === 'b').map(spot);
+    const goals = chips([['izom','Izomépítés'],['fogy','Fogyás'],['ero','Erő'],['forma','Formában maradás']], 'goal');
+    const hz = chips([['nap','Mára'],['het','Egy hétre'],['ho','Egy hónapra']], 'hz');
+    const dayOpts = chips([[2,'Heti 2 nap'],[3,'Heti 3 nap'],[4,'Heti 4 nap']], 'days');
+    const D = { izom: '3–4 × 8–12 · pihenő 90 mp', fogy: '3 × 12–15 · pihenő 45 mp', ero: '4–5 × 4–6 · pihenő 2–3 perc', forma: '2–3 × 10–12 · pihenő 60 mp' };
+    const ids = M.map(x => x[0]).filter(id => s.sel[id]);
+    const per = ids.length > 4 ? 1 : 2;
+    const ex = list => { const out = [], used = {}; list.forEach(id => { G.filter(g => g[1][0] === id).slice(0, per).forEach(g => { if (!used[g[0]]) { used[g[0]] = 1; out.push({ n: g[0], dose: D[s.goal], musc: g[1].map(name).join(' · ') }); } }); }); return out; };
+    const warm = { n: 'Bemelegítés: szobakerékpár', dose: '6–8 perc, könnyű tempó', musc: 'Keringés' };
+    const cardio = { n: 'Futópad, enyhe emelkedővel', dose: '20–25 perc, beszélgetős tempó', musc: 'Egész test' };
+    const mk = (nm, list) => { const items = [warm, ...ex(list)]; if (s.goal === 'fogy') items.push(cardio); return { name: nm, focus: list.map(name).join(', '), items }; };
+    let days = [];
+    if (ids.length) {
+      if (s.hz === 'nap') days = [mk('Ma', ids)];
+      else {
+        const names = { 2: ['Hétfő','Csütörtök'], 3: ['Hétfő','Szerda','Péntek'], 4: ['Hétfő','Kedd','Csütörtök','Péntek'] }[s.days];
+        const A = ids.filter((_, i) => i % 2 === 0), B = ids.filter((_, i) => i % 2 === 1);
+        days = names.map((dn, i) => mk(dn, ids.length < 3 ? ids : (i % 2 === 0 ? A : B)));
+      }
+    }
+    const weeks = [
+      { w: '1. hét', t: 'Betanulás. Gépbeállítás és technika, könnyű súly, 2 ismétlés tartalékkal.' },
+      { w: '2. hét', t: 'Minden gyakorlatnál +1 sorozat.' },
+      { w: '3. hét', t: 'Ahol minden sorozat megvolt: +2,5–5% súly.' },
+      { w: '4. hét', t: 'Könnyített hét: fele annyi sorozat, regenerálódás.' }
+    ];
+    const food = {
+      izom: 'Fehérje: testsúly-kilónként kb. 1,6 g naponta, enyhe kalóriatöbblettel. Ha az étrend nem fedezi: tejsavófehérje, kreatin.',
+      fogy: 'Napi kb. 300–500 kcal-val a szükséglet alatt. A fehérje maradjon magas (kb. 1,6 g/kg), hogy az izom megmaradjon.',
+      ero: 'Elég energia és kb. 1,6 g/kg fehérje. A kreatin az egyik legtöbbet vizsgált kiegészítő erőedzéshez.',
+      forma: 'Változatos étrend, minden főétkezésben fehérjeforrással. Kiegészítő nem kötelező.'
+    }[s.goal];
+    const planTitle = s.hz === 'nap' ? 'Mai edzésterv' : (s.hz === 'het' ? 'Heti terv · ' + s.days + ' edzésnap' : 'Havi terv · 4 hét, heti ' + s.days + ' nap');
+    return { spotsF, spotsB, c, muscles, goals, hz, dayOpts, showDays: s.hz !== 'nap', days, hasPlan: ids.length > 0, empty: ids.length === 0,
+      showWeeks: s.hz === 'ho', weeks, food, fatNote: s.goal === 'fogy' || !!s.sel.has, planTitle, count: ids.length + ' izomcsoport kijelölve' };
+  }
+}
+
+</script>
+</body>
+</html>

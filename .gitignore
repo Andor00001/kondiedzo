@@ -1,0 +1,6 @@
+*.keystore
+.kspass
+android/.gradle/
+android/app/build/
+android/build/
+__pycache__/

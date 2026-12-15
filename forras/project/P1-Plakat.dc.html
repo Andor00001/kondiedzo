@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Izomtérkép – nyomtatható tájékoztató</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&family=Archivo+Narrow:wght@500;600&display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width:794px;height:1123px;box-sizing:border-box;background:#F3EFE8;color:#151311;font-family:'Archivo',sans-serif;display:flex;flex-direction:column;overflow:hidden">
+<div style="position:relative;height:500px;background:#0E0D0C;color:#ECE7DE;flex:none">
+<img src="/_blob/e21c1c9a6cdea7f1881b95831f66d40c" alt="Férfi a lehúzógépen, sötét teremben" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:75% 30%">
+<div style="position:absolute;left:48px;right:48px;bottom:40px"><p style="margin:0 0 12px;font-family:'Archivo Narrow',sans-serif;font-size:13px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:#E9A184">Izomtérkép · a teremben</p><h1 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:66px;line-height:0.92">Nem az edződ helyett.<br>Mellette.</h1></div>
+</div>
+<div style="padding:40px 48px 0;display:flex;flex-direction:column;gap:26px;flex:1 1 auto">
+<p style="margin:0;font-size:21px;line-height:1.45">Annak, aki csak dolgozni akar magán: megmutatja, melyik gépen, hogyan, hányszor és mennyi ideig. A terem saját gépeiből, a te célodra.</p>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<div style="border-top:3px solid #151311;padding-top:10px"><strong style="font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px">1. Bökj</strong><p style="margin:6px 0 0;font-size:15px;line-height:1.4">Kijelölöd a testen, mit edzenél.</p></div>
+<div style="border-top:3px solid #151311;padding-top:10px"><strong style="font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px">2. Edzz</strong><p style="margin:6px 0 0;font-size:15px;line-height:1.4">Gép, mozdulat, sorozat, pihenő. Kipipálod.</p></div>
+<div style="border-top:3px solid #151311;padding-top:10px"><strong style="font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px">3. Lásd</strong><p style="margin:6px 0 0;font-size:15px;line-height:1.4">Mely izmok dolgoztak, és nagyjából mennyi kalória ment el.</p></div>
+</div>
+<p style="margin:0;font-size:15px;line-height:1.5;color:#3B3530">Személyi edzésre továbbra is az edződ a legjobb választás. Az Izomtérkép azoknak segít, akik egyedül jönnek.</p>
+<div style="margin-top:auto;margin-bottom:40px;display:flex;gap:24px;align-items:center;border:2px solid #151311;padding:18px">
+<div data-picture-slot="contain" style="width:120px;height:120px;flex:none;background:#E2DBCF;display:flex;align-items:center;justify-content:center;font-size:13px">QR-kód</div>
+<div><p style="margin:0;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:28px">[TEREM NEVE]</p><p style="margin:6px 0 0;font-size:16px">Olvasd be, és kezdd el: [WEBCÍM]</p></div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
