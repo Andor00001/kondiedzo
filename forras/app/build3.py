@@ -123,7 +123,7 @@ SCREENS = [('Main.dc.html','edzes','Izomtérkép – Edzés',5650,'1 · Edzés (
  ('A5-Meres.dc.html','meres','Izomtérkép – Mérés',2300,'3 · Mérés'),
  ('A6-Etkezes.dc.html','etkezes','Izomtérkép – Étkezés',3150,'4 · Étkezés'),
  ('A7-Cikkek.dc.html','cikkek','Izomtérkép – Cikkek',1700,'5 · Cikkek'),
- ('A8-Gepek.dc.html','gepek','Izomtérkép – Gépek',5250,'6 · Gépek'),
+ ('A8-Gepek.dc.html','gepek','Izomtérkép – Gépek',5550,'6 · Gépek'),
  ('A9-Utmutato.dc.html','utmutato','Izomtérkép – Útmutató',3650,'7 · Útmutató')]
 if __name__ == '__main__':
     for f, s, t, h, _ in SCREENS:
