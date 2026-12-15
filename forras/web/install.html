@@ -1,0 +1,43 @@
+<div id="kd-inst" hidden>
+<button type="button" id="kd-inst-btn" aria-haspopup="dialog" style="position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;min-height:52px;padding:0 20px;display:inline-flex;align-items:center;gap:10px;border:0;background:#C4532D;color:#FFFFFF;font:700 14px/1 'Archivo',sans-serif;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,0.25)"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3.5-3.5M8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Letöltés appként</button>
+<div id="kd-sheet" role="dialog" aria-modal="true" aria-labelledby="kd-sheet-t" hidden style="position:fixed;inset:0;z-index:60;background:rgba(14,13,12,0.55);display:flex;align-items:flex-end;justify-content:center">
+<div style="width:100%;max-width:520px;box-sizing:border-box;background:#F3EFE8;color:#151311;padding:28px 24px calc(28px + env(safe-area-inset-bottom));font-family:'Archivo',sans-serif">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:16px"><h2 id="kd-sheet-t" style="margin:0;font-stretch:78%;font-weight:800;text-transform:uppercase;font-size:30px;line-height:1">Kondiedző a telefonodon</h2><button type="button" id="kd-close" aria-label="Bezárás" style="min-width:44px;min-height:44px;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:#151311">×</button></div>
+<div id="kd-and">
+<p style="margin:0 0 16px;font-size:17px;line-height:1.5">Egy koppintás, és ikonként ott lesz a kezdőképernyődön. Internet nélkül is megnyílik.</p>
+<button type="button" id="kd-pwa" style="width:100%;min-height:56px;border:0;background:#151311;color:#F3EFE8;font:700 15px/1 'Archivo',sans-serif;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">Telepítés</button>
+<p id="kd-pwa-alt" hidden style="margin:12px 0 0;font-size:15px;line-height:1.5">Ha nem jelenik meg ablak: koppints a Chrome jobb felső sarkában a <strong>⋮</strong> menüre, és válaszd: <strong>Alkalmazás telepítése</strong> vagy <strong>Hozzáadás a kezdőképernyőhöz</strong>.</p>
+<a href="https://github.com/Andor00001/kondiedzo/releases/download/app/kondiedzo.apk" style="display:block;margin-top:16px;padding:14px 0;text-align:center;font-size:15px;color:#151311">Vagy töltsd le a telepítőfájlt (Android, .apk)</a>
+</div>
+<div id="kd-ios" hidden>
+<ol style="margin:0;padding-left:22px;font-size:17px;line-height:1.6">
+<li>Koppints alul a <strong>Megosztás</strong> gombra (négyzet felfelé mutató nyíllal).</li>
+<li>Görgess le, és válaszd: <strong>Főképernyőhöz adás</strong>.</li>
+<li>Koppints a <strong>Hozzáadás</strong> gombra.</li>
+</ol>
+</div>
+</div></div></div>
+<script>
+(function(){
+  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (standalone) return;
+  var w = document.getElementById('kd-inst'), sheet = document.getElementById('kd-sheet'), deferred = null;
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  w.hidden = false;
+  if (ios) { document.getElementById('kd-and').hidden = true; document.getElementById('kd-ios').hidden = false; }
+  addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferred = e; });
+  addEventListener('appinstalled', function(){ w.hidden = true; });
+  var btn = document.getElementById('kd-inst-btn');
+  function open(){ sheet.hidden = false; sheet.style.display = 'flex'; document.getElementById('kd-close').focus(); }
+  function close(){ sheet.hidden = true; sheet.style.display = 'none'; btn.focus(); }
+  btn.onclick = open;
+  document.getElementById('kd-close').onclick = close;
+  sheet.addEventListener('click', function(e){ if (e.target === sheet) close(); });
+  addEventListener('keydown', function(e){ if (e.key === 'Escape' && !sheet.hidden) close(); });
+  document.getElementById('kd-pwa').onclick = function(){
+    if (deferred) { deferred.prompt(); deferred.userChoice.then(function(){ deferred = null; close(); }); }
+    else document.getElementById('kd-pwa-alt').hidden = false;
+  };
+  sheet.style.display = 'none';
+})();
+</script>

@@ -48,6 +48,7 @@ open(OUT + '/data.js', 'w').write('window.__DATA = ' + dj + ';\n')
 open(OUT + '/logic.js', 'w').write(logic + '\nwindow.Component = Component;\n')
 shutil.copy(R + '/web/runtime.js', OUT + '/runtime.js')
 V = hashlib.md5((dj + logic + body).encode()).hexdigest()[:8]
+INSTALL = open(R + '/web/install.html').read()
 page = f'''<!doctype html>
 <html lang="hu">
 <head>
@@ -59,12 +60,16 @@ page = f'''<!doctype html>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kondiedző">
+<meta name="mobile-web-app-capable" content="yes">
 {helmet}
 <style>#app:empty::before{{content:"Betöltés…";display:block;padding:40px;font-family:sans-serif}}</style>
 </head>
 <body>
 <div id="app"></div>
 <template id="tpl">{body}</template>
+{INSTALL}
 <noscript>A Kondiedző működéséhez engedélyezd a JavaScriptet.</noscript>
 <script src="data.js?v={V}"></script>
 <script src="runtime.js?v={V}"></script>

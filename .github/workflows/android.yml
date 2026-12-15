@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['android/**', '.github/workflows/android.yml']
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -29,3 +31,8 @@ jobs:
           rm ../out/aligned.apk
       - uses: actions/upload-artifact@v4
         with: { name: kondiedzo-android, path: out/ }
+      - name: Közzététel letöltésre
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release delete app --yes --cleanup-tag || true
+          gh release create app out/kondiedzo.apk out/kondiedzo.aab --title "Kondiedző telefonos app" --notes "A legfrissebb Android-telepítő. Letöltés: kondiedzo.apk" --latest
