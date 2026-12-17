@@ -1,8 +1,9 @@
 /* Kondiedző – kis sablon-futtató: a tervező vászon x-dc sablonját rajzolja ki böngészőben */
 (function () {
   var root, tpl, comp, queued = false, lastScreen = null;
-  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'logged', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView'];
-  var KEY = 'kondiedzo.v1';
+  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched'];
+  var KEY = 'kondiedzo.v1', KEYPH = 'kondiedzo.ph', lastPh = '';
+  var SCREENS = ['edzes', 'naptar', 'osszefoglalo', 'meres', 'etkezes', 'cikkek', 'gepek', 'utmutato'];
   function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
   window.DCLogic = function (props) { this.props = props; };
   window.DCLogic.prototype.setState = function (o) {
@@ -47,19 +48,27 @@
     var frag = document.createDocumentFragment();
     var vals = comp.renderVals(); for (var c = 0; c < tpl.childNodes.length; c++) build(tpl.childNodes[c], vals, frag);
     root.replaceChildren(frag);
+    var nav = root.querySelector('nav'), cur = nav && nav.querySelector('[aria-current="page"]'); if (cur && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
     if (k) { var all = root.querySelectorAll('input,button,select,textarea,a'); for (var i = 0; i < all.length; i++) if (keyOf(all[i]) === k) { all[i].focus({ preventScroll: true }); if (sel) try { all[i].setSelectionRange(sel[0], sel[1]); } catch (e) {} break; } }
     save();
   }
-  function save() { try { var o = {}; SAVE.forEach(function (k) { o[k] = comp.state[k]; }); o.doneDate = today(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return; if (o.doneDate !== today()) { o.done = {}; o.finished = false; } delete o.doneDate; Object.assign(comp.state, o); } catch (e) {} }
+  function save() {
+    try { var o = {}; SAVE.forEach(function (k) { o[k] = comp.state[k]; }); o.doneDate = today(); localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {}
+    try { var p = JSON.stringify(comp.state.ph || {}); if (p !== lastPh) { lastPh = p; localStorage.setItem(KEYPH, p); } } catch (e) {}
+    if (window.KB && window.KB.on) window.KB.push(comp.state);
+  }
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return; if (o.doneDate !== today()) { o.done = {}; o.finished = false; } delete o.doneDate; delete o.logged; Object.assign(comp.state, o); } catch (e) {}
+    try { var p = localStorage.getItem(KEYPH); if (p) { comp.state.ph = JSON.parse(p) || {}; lastPh = p; } } catch (e) {} }
   window.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');
     var t = document.getElementById('tpl'); tpl = t.content;
     comp = new window.Component({});
     load();
-    var h = location.hash.slice(1); if (h) comp.state.screen = h;
-    window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (h && h !== comp.state.screen) comp.setState({ screen: h, art: '' }); });
+    window.__kd = comp;
+    var h = location.hash.slice(1); if (SCREENS.indexOf(h) >= 0) comp.state.screen = h;
+    window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (SCREENS.indexOf(h) >= 0 && h !== comp.state.screen) comp.setState({ screen: h, art: '' }); });
     render();
+    if (window.KB && window.KB.on) window.KB.start();
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 })();

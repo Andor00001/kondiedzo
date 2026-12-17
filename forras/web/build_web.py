@@ -30,24 +30,25 @@ D['gyms'].pop('minta', None)
 for e in D['eq'].values():
     if 'maker' in e: e['maker'] = 'Az ülést úgy állítsd be, hogy a térded ne nyúljon túl a lábfejeden. Edzés előtt nézd meg, hogy a rögzítőcsap a helyén van-e.'
 dj = BL.sub(url, json.dumps(D, ensure_ascii=False))
-logic = open(R + '/app/logic.js').read().replace('__DATA__', 'window.__DATA')
-logic = logic.replace("__START__", "edzes")
-logic = logic.replace("gymRegSend: set({ gymReg: 3 }),",
-  "gymRegSend: () => { const n = this.state.gymRegName || '', w = this.state.gymRegWeb || ''; window.location.href = 'mailto:info@ori.hu?subject=' + encodeURIComponent('Terem csatlakozás: ' + n) + '&body=' + encodeURIComponent('Terem neve: ' + n + '\\nHonlap: ' + w + '\\n\\nA gépek és eszközök fotóit csatoljátok ehhez a levélhez.'); this.setState({ gymReg: 2 }); },")
-assert 'window.location.href' in logic
+import subprocess
+subprocess.run(['python3', R + '/web/patch_logic.py'], check=True); subprocess.run(['python3', R + '/web/patch_body.py'], check=True)
+logic = open(R + '/web/logic.js').read()
 html = open(R + '/project/Main.dc.html').read()
 helmet = html[html.index('<helmet>') + 8:html.index('</helmet>')]
-body = html[html.index('</helmet>') + 9:html.index('</x-dc>')]
-for a, b in [('[CÉGNÉV]', 'kondiedzo.hu'), ('[SZERZŐ NEVE]', 'Kondiedző szerkesztőség'), ('[GYÁRTÓ NEVE]', 'gyártói leírás')]:
-    body = body.replace(a, b)
+helmet = helmet.replace('</style>', open(R + '/web/site.css').read() + '</style>')
+body = open(R + '/web/body.html').read()
 left = re.findall(r'\[[A-ZÁÉÍÓÖŐÚÜŰ][A-ZÁÉÍÓÖŐÚÜŰ ]+\]', body + dj)
 print('maradt helykitöltő:', set(left))
-body = body.replace('<p style="margin:0">Általános edzési javaslat, nem orvosi tanács.</p>', '<p style="margin:0">Általános edzési javaslat, nem orvosi tanács. <a href="adatvedelem.html">Adatkezelés</a></p>')
+for k in d.LOCAL_IMGS:
+    im = Image.open(R + '/up/' + k + '.jpg'); im.thumbnail((1280, 1280)); im.save(OUT + '/img/' + k + '.jpg', quality=78, optimize=True, progressive=True)
 body = BL.sub(url, body); helmet = BL.sub(url, helmet)
 open(OUT + '/data.js', 'w').write('window.__DATA = ' + dj + ';\n')
-open(OUT + '/logic.js', 'w').write(logic + '\nwindow.Component = Component;\n')
+open(OUT + '/logic.js', 'w').write(logic)
+shutil.copy(R + '/web/backend.js', OUT + '/backend.js'); shutil.copy(R + '/web/vendor/supabase.js', OUT + '/supabase.js')
+CFG = json.load(open(R + '/web/backend/config.json')) if os.path.exists(R + '/web/backend/config.json') else None
+open(OUT + '/config.js', 'w').write('window.__KB_CFG = ' + json.dumps(CFG) + ';\n')
 shutil.copy(R + '/web/runtime.js', OUT + '/runtime.js')
-V = hashlib.md5((dj + logic + body).encode()).hexdigest()[:8]
+V = hashlib.md5((dj + logic + body + open(R + '/web/backend.js').read() + open(R + '/web/runtime.js').read() + json.dumps(CFG)).encode()).hexdigest()[:8]
 INSTALL = open(R + '/web/install.html').read()
 page = f'''<!doctype html>
 <html lang="hu">
@@ -72,6 +73,9 @@ page = f'''<!doctype html>
 {INSTALL}
 <noscript>A Kondiedző működéséhez engedélyezd a JavaScriptet.</noscript>
 <script src="data.js?v={V}"></script>
+<script src="supabase.js?v=2"></script>
+<script src="config.js?v={V}"></script>
+<script src="backend.js?v={V}"></script>
 <script src="runtime.js?v={V}"></script>
 <script src="logic.js?v={V}"></script>
 </body>
@@ -93,13 +97,14 @@ man = {'name': 'Kondiedző', 'short_name': 'Kondiedző', 'description': 'Edzést
        'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                  {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
 open(OUT + '/manifest.webmanifest', 'w').write(json.dumps(man, ensure_ascii=False, indent=1))
-files = ['./', 'index.html', 'data.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f for f in sorted(os.listdir(OUT + '/img'))]
+files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f for f in sorted(os.listdir(OUT + '/img'))]
 sw = f'''const C = 'kondiedzo-{V}';
 const PRE = {json.dumps(files)};
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(PRE)).then(() => self.skipWaiting())); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET') return;
+  if (new URL(e.request.url).origin !== location.origin) return;
   if (e.request.mode === 'navigate') {{ e.respondWith(fetch(e.request).catch(() => caches.match('index.html'))); return; }}
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {{ const cp = res.clone(); if (res.ok && new URL(e.request.url).origin === location.origin) caches.open(C).then(c => c.put(e.request, cp)); return res; }})));
 }});

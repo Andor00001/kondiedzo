@@ -4,7 +4,8 @@ class Component extends DCLogic {
     this.state = { screen: 'edzes', gym: 'oxy', sel: { mell: true, hat: true, comb: true, farizom: true }, goal: 'izom', days: 3, dur: 35, flags: {}, done: {}, finished: false,
       calView: 'ho', day: new Date().getDate(), log: {}, m: { suly: '80', mag: '180', derek: '88', mell: '102', felkar: '36', comb: '58' }, art: '', cat: 'mind', upSent: false, upName: '', maker: 'var', unk: 'var', email: '',
       logged: false, loginOpen: false, gymOpen: false,
-      sex: 'ferfi', age: '30', body: 'atl', profOpen: true, own: {}, myPhoto: '', photoName: '', ownAsk: false, anim: {}, gymRegName: '', gymRegWeb: '', gymPhotos: 0, gymReg: 0 };
+      sex: 'ferfi', age: '30', body: 'atl', profOpen: true, own: {}, myPhoto: '', photoName: '', ownAsk: false, anim: {}, gymRegName: '', gymRegWeb: '', gymRegCity: '', gymRegContact: '', gymMsg: '', gymBusy: false, places: [], ph: {}, newPlace: '', pend: '', sumPer: 'het', name: '', note: '', shareMsg: '',
+      user: null, admin: false, mine: null, adm: null, asks: [], rg: {}, authStep: '', authMsg: '', authBusy: false, code: '', resendAt: 0, askMsg: '', gymTouched: false, catOpen: '' };
   }
   renderVals() {
     const D = window.__DATA, s = this.state;
@@ -14,14 +15,24 @@ class Component extends DCLogic {
     const hu = (n, d) => Number(n).toFixed(d == null ? 1 : d).replace('.', ',');
     const sign = (n, d) => (n > 0 ? '+' : n < 0 ? '−' : '') + hu(Math.abs(n), d);
     const M = D.muscles, mName = id => (M.find(x => x[0] === id) || ['', 'Keringés'])[1];
-    const gym = D.gyms[s.gym], has = id => gym.eq.indexOf(id) >= 0 || !!s.own[id];
+    const KB = window.KB || { on: false }, isIn = KB.on && !!s.user, GY = Object.assign({}, D.gyms, s.rg || {}), places = s.places || [];
+    const ownPl = GY[s.gym] ? null : (places.find(p => p.id === s.gym) || null);
+    const gym = GY[s.gym] || (ownPl ? { n: ownPl.n, c: 'Saját hely', eq: ownPl.eq } : D.gyms.oxy);
+    const gymKey = GY[s.gym] || ownPl ? s.gym : 'oxy';
+    const mineKey = s.mine ? 'g:' + s.mine.id : '', isMine = isIn && !!s.mine && s.mine.status === 'approved' && gymKey === mineKey;
+    const canEdit = !!ownPl || isMine, eqOk = id => !!D.eq[id];
+    const edEq = isMine ? s.mine.eq : ownPl ? ownPl.eq : [];
+    const gymEq = (isMine ? s.mine.eq : gym.eq).filter(eqOk);
+    const has = id => gymEq.indexOf(id) >= 0 || !!s.own[id];
+    const eqImg = id => (ownPl ? (s.ph || {})[ownPl.id + '/' + id] : ((isMine ? s.mine.ph : gym.ph) || {})[id]) || D.eq[id].img;
+    const pickGym = k => () => this.setState({ gym: k, done: {}, finished: false, gymOpen: false, gymTouched: true, pend: '', askMsg: '', catOpen: '' });
     const chip = on => ({ pressed: on ? 'true' : 'false', bg: on ? INK : PAPER, fg: on ? CREAM : INK, bd: on ? INK : GREY });
     const opts = (arr, key) => arr.map(([v, n]) => Object.assign({ n, pick: set({ [key]: v }) }, chip(s[key] === v)));
     const togIn = (key, id) => () => { const o = Object.assign({}, this.state[key]); if (o[id]) delete o[id]; else o[id] = true; this.setState({ [key]: o }); };
 
-    const TABS = [['edzes', 'Edzés'], ['naptar', 'Naptár'], ['meres', 'Mérés'], ['etkezes', 'Étkezés'], ['cikkek', 'Cikkek'], ['gepek', 'Gépek'], ['utmutato', 'Útmutató']];
+    const TABS = [['edzes', 'Edzés'], ['naptar', 'Naptár'], ['osszefoglalo', 'Összefoglaló'], ['meres', 'Mérés'], ['etkezes', 'Étkezés'], ['cikkek', 'Cikkek'], ['gepek', 'Gépek'], ['utmutato', 'Útmutató']];
     const tabs = TABS.map(([v, n]) => ({ n, go: go(v), cur: s.screen === v ? 'page' : undefined, bd: s.screen === v ? ACC : 'transparent', fg: s.screen === v ? '#FFFFFF' : '#CFC8BD' }));
-    const gymMenu = Object.keys(D.gyms).map(k => ({ n: D.gyms[k].n, pick: set({ gym: k, done: {}, finished: false, gymOpen: false }), bg: s.gym === k ? INK : 'transparent', fg: s.gym === k ? CREAM : INK }));
+    const gymMenu = Object.keys(GY).map(k => [k, GY[k].n]).concat(places.map(p => [p.id, p.n + ' · saját'])).map(([k, n]) => ({ n, pick: pickGym(k), bg: gymKey === k ? INK : 'transparent', fg: gymKey === k ? CREAM : INK }));
 
     /* ---- terv ---- */
     const ids = M.map(x => x[0]).filter(id => s.sel[id]);
@@ -56,13 +67,17 @@ class Component extends DCLogic {
     const focusFor = d => { const k = slot(d); return k < 0 || !ids.length ? '' : split(k).map(mName).join(', '); };
     const cautionFor = x => { const f = D.caution.find(c => s.flags[c.id] && c.ex.indexOf(x.id) >= 0); return f ? f.t : ''; };
     const mins = x => x.min || dose.min;
+    const repsOf = x => x.reps || dose.reps;
+    const tot = (n, r) => { const m = /^(\d+)(?:–(\d+))?\s*(.*)$/.exec(r); return m ? (m[2] ? n * m[1] + '–' + n * m[2] : String(n * m[1])) + ' ' + (m[3] || 'db') : n + ' × ' + r; };
+    const repsTxt = r => /^\d+(–\d+)?$/.test(r) ? r + ' ismétlés' : r;
+    const doseTxt = x => x.time ? x.time + ', ' + x.pace + ' tempó' : dose.sets + ' × ' + repsOf(x) + ' · pihenő ' + dose.rest;
     const view = (x, i) => {
       const e = D.eq[x.eq], on = !!s.done[x.id], cau = cautionFor(x), mk = s.maker === 'ok' && !!e.maker, an = x.anim || '', showAn = !!an && !!s.anim[x.id];
-      return { num: ('0' + (i + 1)).slice(-2), n: x.n, img: e.img, pic: showAn ? an : e.img, hasAnim: !!an, togAnim: togIn('anim', x.id), animBtn: showAn ? 'Fotó' : 'Mozgás', animPressed: showAn ? 'true' : 'false', alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,
+      return { num: ('0' + (i + 1)).slice(-2), n: x.n, img: eqImg(x.eq), pic: showAn ? an : eqImg(x.eq), hasAnim: !!an, togAnim: togIn('anim', x.id), animBtn: showAn ? 'Fotó' : 'Mozgás', animPressed: showAn ? 'true' : 'false', alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,
         musc: x.time ? 'Keringés, egész test' : [x.pri].concat(x.sec).map(mName).join(' · '),
-        stats: x.time ? [{ l: 'Hányszor', v: '1 alkalom' }, { l: 'Tempó', v: x.pace }, { l: 'Mennyi ideig', v: x.time }]
-          : [{ l: 'Hányszor', v: dose.sets + ' × ' + dose.reps }, { l: 'Pihenő', v: dose.rest }, { l: 'Mennyi ideig', v: 'kb. ' + dose.min + ' perc' }],
-        dose: x.time ? x.time : dose.sets + ' × ' + dose.reps + ' · pihenő ' + dose.rest,
+        stats: x.time ? [{ l: 'Alkalom', v: '1' }, { l: 'Tempó', v: x.pace }, { l: 'Idő', v: x.time }]
+          : [{ l: 'Sorozat', v: dose.sets }, { l: 'Ismétlés', v: repsOf(x) }, { l: 'Összesen', v: tot(dose.setsN, repsOf(x)) }, { l: 'Pihenő', v: dose.rest }, { l: 'Idő', v: 'kb. ' + dose.min + ' perc' }],
+        dose: doseTxt(x), clock: '',
         how: x.how.map(t => ({ t })), hasCau: !!cau, cau, hasMk: mk, mk: e.maker || '',
         pick: togIn('done', x.id), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész',
         bbg: on ? INK : 'transparent', bfg: on ? CREAM : INK, ck: on ? CREAM : 'transparent' };
@@ -76,7 +91,7 @@ class Component extends DCLogic {
     const flagOpts = D.caution.map(c => Object.assign({ n: c.n, pick: togIn('flags', c.id) }, chip(!!s.flags[c.id])));
 
     /* ---- ma ---- */
-    const todayRaw = listFor(TD), today = todayRaw.map(view);
+    const todayRaw = listFor(TD); let acc = 0; const today = todayRaw.map((x, i) => { acc += mins(x); return Object.assign(view(x, i), { clock: 'Ezzel együtt ' + acc + ' perc telt el a ' + s.dur + ' percből.' }); });
     const isDone = x => !!s.done[x.id];
     const nAll = todayRaw.length, nDone = todayRaw.filter(isDone).length;
     const str = todayRaw.filter(x => !x.time), strDone = str.filter(isDone);
@@ -86,6 +101,7 @@ class Component extends DCLogic {
     const muscTxt = Object.keys(md).length ? M.filter(x => md[x[0]]).map(x => x[1]).join(', ') : '–';
     const ON = ['', 'Hétfőn', 'Kedden', 'Szerdán', 'Csütörtökön', 'Pénteken', 'Szombaton', 'Vasárnap'];
     let nextD = 0; for (let d = TD + 1; d <= TD + 7 && !nextD; d++) if (slot(d) >= 0) nextD = d;
+    const planTxt = !nAll ? '' : s.dur + ' percre: ' + str.length + ' gyakorlat, ' + str.length * dose.setsN + ' sorozat' + (nAll > str.length ? ', bemelegítéssel' : '') + '.';
     const nextTxt = !ids.length ? '' : 'Ma: ' + focusFor(TD) + '.' + (ids.length >= 3 && nextD ? ' ' + ON[wd(nextD)] + ': ' + focusFor(nextD) + '.' : '');
 
     /* ---- naptár ---- */
@@ -146,10 +162,33 @@ class Component extends DCLogic {
     const cur = D.arts.find(a => a.id === s.art);
 
     /* ---- gépek ---- */
-    const gyms = Object.keys(D.gyms).map(k => { const g = D.gyms[k], on = s.gym === k; return { n: g.n, c: g.c, img: g.img, alt: g.alt, cnt: g.eq.length + ' gép és eszköz', btn: on ? 'Itt edzel' : 'Ide váltok',
-      pick: set({ gym: k, done: {}, finished: false }), pressed: on ? 'true' : 'false', bbg: on ? INK : 'transparent', bfg: on ? CREAM : INK }; });
-    const tools = gym.eq.map(id => { const e = D.eq[id], ms = {}; D.ex.forEach(x => { if (x.eq === id) [x.pri].concat(x.sec).forEach(m => { ms[m] = 1; }); });
-      return { n: e.n, kind: e.kind, img: e.img, musc: M.filter(x => ms[x[0]]).map(x => x[1]).join(', ') || 'Bemelegítés, kardió' }; });
+    const shrink = (f, cb) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 1100 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.74)); }; im.src = String(r.result); }; r.readAsDataURL(f); };
+    const putEq = (id, photo) => { const st = this.state;
+      if (isMine) { if (!photo && s.mine.eq.indexOf(id) >= 0) KB.delEq(id); else KB.addEq(id, photo); this.setState({ pend: '', askMsg: '' }); return; }
+      if (!ownPl) return;
+      const k = ownPl.id + '/' + id, ph = Object.assign({}, st.ph), had = ownPl.eq.indexOf(id) >= 0, drop = had && !photo;
+      if (photo) ph[k] = photo; if (drop) delete ph[k];
+      this.setState({ places: (st.places || []).map(p => p.id !== ownPl.id ? p : Object.assign({}, p, { eq: drop ? p.eq.filter(q => q !== id) : had ? p.eq : p.eq.concat([id]) })), ph, pend: '', askMsg: '' }); };
+    const togEq = id => () => putEq(id, this.state.pend || '');
+    const delPlace = k => () => { const st = this.state, ph = Object.assign({}, st.ph); Object.keys(ph).forEach(q => { if (q.indexOf(k + '/') === 0) delete ph[q]; }); this.setState({ places: (st.places || []).filter(p => p.id !== k), ph, gym: st.gym === k ? 'oxy' : st.gym, done: st.gym === k ? {} : st.done }); };
+    const plCard = (k, n, c, img, cnt, own) => { const on = gymKey === k; return { n, c, img, alt: n, cnt: cnt + ' gép és eszköz', btn: on ? 'Itt edzel' : 'Ide váltok', pick: pickGym(k), pressed: on ? 'true' : 'false', bbg: on ? INK : 'transparent', bfg: on ? CREAM : INK, own, del: delPlace(k) }; };
+    const gyms = Object.keys(GY).map(k => plCard(k, GY[k].n, GY[k].c, GY[k].img || D.gyms.oxy.img, GY[k].eq.filter(eqOk).length, false))
+      .concat(places.map(p => { const f = p.eq.filter(eqOk), first = f.map(id => (s.ph || {})[p.id + '/' + id]).filter(Boolean)[0]; return plCard(p.id, p.n, 'Saját hely', first || D.eq[f[0] || 'talaj'].img, f.length, true); }));
+    const wc = D.warm.concat([D.cardio]);
+    const tools = gymEq.map(id => { const e = D.eq[id], xs = D.ex.filter(x => x.eq === id), w = wc.filter(x => x.eq === id), ms = {}; xs.forEach(x => [x.pri].concat(x.sec).forEach(m => { ms[m] = 1; }));
+      return { n: e.n, kind: e.kind, img: eqImg(id), musc: M.filter(x => ms[x[0]]).map(x => x[1]).join(', ') || 'Bemelegítés, kardió',
+        rec: xs.length ? dose.sets + ' sorozat, ' + repsTxt(repsOf(xs[0])) : (w[0] ? w[0].time : ''), rec2: xs.length ? 'Pihenő ' + dose.rest + ' · gyakorlatonként kb. ' + dose.min + ' perc' : (w[0] ? w[0].pace + ' tempó' : ''),
+        exs: xs.concat(w).map(x => x.n).join(' · '), canDel: canEdit, del: () => { if (isMine) KB.delEq(id); else putEq(id, ''); } }; });
+    const defCat = isMine ? 'Teremgépek' : D.catalog[0][0], curCat = s.catOpen || defCat;
+    const catalog = D.catalog.map(([g, ids]) => ({ g, open: curCat === g, exp: curCat === g ? 'true' : 'false', tog: set({ catOpen: curCat === g ? '-' : g }), cnt: ids.filter(id => edEq.indexOf(id) >= 0).length + ' / ' + ids.length,
+      items: ids.map(id => { const on = edEq.indexOf(id) >= 0, n = D.ex.filter(x => x.eq === id).length; return { n: D.eq[id].n, img: D.eq[id].img, pick: togEq(id), pressed: on ? 'true' : 'false',
+        lab: on ? (s.pend ? 'Erre cserélem a fotót' : 'Hozzáadva · törlöm') : 'Ez az', sub: n ? n + ' gyakorlat' : 'Bemelegítés', bbg: on ? INK : ACC, bd: on ? INK : 'transparent' }; }) }));
+    const onPlacePhoto = e => { const f = e.target.files && e.target.files[0]; if (f) shrink(f, d => this.setState({ pend: d, askMsg: '' })); };
+    const needLogin = KB.on && !isIn;
+    const addPlace = () => { const st = this.state, n = (st.newPlace || '').trim(); if (!n) return; const id = 'p' + Date.now().toString(36);
+      this.setState({ places: (st.places || []).concat([{ id, n: n.slice(0, 60), eq: ['talaj'] }]), newPlace: '', gym: id, done: {}, finished: false, gymTouched: true, catOpen: '', pend: '' }); window.scrollTo(0, 0); };
+    const myAsks = (s.asks || []).map(a => { const ok = a.status === 'answered' && eqOk(a.answer_eq); return { img: a.photo_url, st: ok ? 'Megvan: ' + D.eq[a.answer_eq].n : 'Válaszra vár', canAdd: ok && canEdit && edEq.indexOf(a.answer_eq) < 0, add: () => putEq(a.answer_eq, a.photo_url), del: () => KB.dropAsk(a.id) }; });
 
     /* ---- összesítés: kalória, izomtérkép ---- */
     const kgw = kg || 75;
@@ -184,31 +223,79 @@ class Component extends DCLogic {
     const exFor = id => D.ex.filter(x => x.eq === id);
     const ownOpts = D.own.map(([id, n]) => Object.assign({ n, pick: () => { const o = Object.assign({}, this.state.own); if (o[id]) delete o[id]; else o[id] = true; this.setState({ own: o, ownAsk: false }); } }, chip(!!s.own[id])));
     const myTools = D.own.filter(o => s.own[o[0]]).map(([id, n]) => ({ n, img: D.eq[id].img, exs: exFor(id).length + ' gyakorlat: ' + exFor(id).map(x => x.n).join(', '), del: togIn('own', id) }));
-    const onPhoto = e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => this.setState({ myPhoto: String(r.result), photoName: f.name, ownAsk: false }); r.readAsDataURL(f); };
+    const onPhoto = e => { const f = e.target.files && e.target.files[0]; if (f) shrink(f, d => this.setState({ myPhoto: d, photoName: f.name, askMsg: '' })); };
 
-    const GS = [['Fotók feltöltve', 'A terem képei, gépei és eszközei.'], ['Gépi ellenőrzés', 'Megnézzük, hogy a fotók valódiak, egy teremben készültek, és egyeznek a terem nyilvános képeivel.'],
-      ['Visszaigazolás e-mailben', 'A honlapotokon megadott címre küldünk egy linket. Erre kattintva igazoljátok, hogy ti vagytok.'], ['Elfogadva', 'A terem megjelenik az alkalmazásban, a gépeitekkel.']];
-    const gymSteps = GS.map(([n, t], i) => { const done = i < s.gymReg, cur = i === s.gymReg; return { n, t, mark: done ? '✓' : String(i + 1), bg: done ? '#ECE7DE' : 'transparent', bd: cur || done ? '#ECE7DE' : '#6B645C' }; });
+    const rec = () => ({ p: gym.n, g: s.goal, min: minDone, kcal, sets: strDone.length * dose.setsN, n: nDone, all: nAll, sc: score,
+      items: todayRaw.map(x => ({ n: x.n, e: D.eq[x.eq].n, d: x.time ? x.time : dose.sets + ' × ' + repsOf(x), ok: isDone(x) ? 1 : 0 })) });
+    const GN = { izom: 'izomépítés', fogy: 'fogyás', ero: 'erő', forma: 'formában maradás' };
+    const t0 = new Date(YY, MO, TD), pk = k => { const a = k.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
+    const inPer = d => { const df = Math.round((t0 - d) / 864e5); return s.sumPer === 'nap' ? df === 0 : s.sumPer === 'het' ? df >= 0 && df < 7 : s.sumPer === 'ho' ? d.getFullYear() === YY && d.getMonth() === MO : true; };
+    const EMPTY = { p: '', min: 0, kcal: 0, sets: 0, n: 0, all: 0, sc: {}, items: [] };
+    const recs = Object.keys(s.log || {}).filter(k => s.log[k]).map(k => ({ d: pk(k), r: typeof s.log[k] === 'object' ? Object.assign({}, EMPTY, s.log[k]) : EMPTY })).filter(o => inPer(o.d)).sort((a, b) => b.d - a.d);
+    const sm = recs.reduce((a, o) => { a.min += o.r.min || 0; a.kcal += o.r.kcal || 0; a.sets += o.r.sets || 0; Object.keys(o.r.sc || {}).forEach(m => { a.sc[m] = (a.sc[m] || 0) + o.r.sc[m]; }); return a; }, { min: 0, kcal: 0, sets: 0, sc: {} });
+    const scMax = Math.max.apply(null, Object.keys(sm.sc).map(k => sm.sc[k]).concat([1]));
+    const sumMusc = M.filter(m => sm.sc[m[0]]).map(m => ({ n: m[1], v: sm.sc[m[0]], s: hu(sm.sc[m[0]], 0) + ' sorozat', w: (sm.sc[m[0]] / scMax * 100) + '%' })).sort((a, b) => b.v - a.v);
+    const dFull = d => (d.getFullYear() !== YY ? d.getFullYear() + '. ' : '') + MAB[d.getMonth()] + ' ' + d.getDate() + '., ' + DN[(d.getDay() + 6) % 7].toLowerCase();
+    const sumDays = recs.map(o => ({ date: dFull(o.d), place: o.r.p || '', line: o.r.items.length ? o.r.n + ' / ' + o.r.all + ' gyakorlat · ' + o.r.min + ' perc · kb. ' + o.r.kcal + ' kcal' : 'Lezárt edzés, részletek nélkül',
+      items: o.r.items.map(it => ({ n: it.n, d: it.d, e: it.e, mark: it.ok ? '✓' : '–', st: it.ok ? 'Kész' : 'Kimaradt', op: it.ok ? '1' : '0.6' })) }));
+    const perN = { nap: 'ma', het: 'az elmúlt 7 nap', ho: MNS[MO], mind: 'minden edzés' }[s.sumPer];
+    const profLine = (s.sex === 'no' ? 'Nő' : 'Férfi') + ' · ' + ageN + ' év · cél: ' + GN[s.goal] + (kg ? ' · ' + s.m.suly + ' kg' : '');
+    const sumLine = 'Edzés: ' + recs.length + ' · Idő: ' + sm.min + ' perc · Sorozat: ' + sm.sets + ' · kb. ' + sm.kcal + ' kcal';
+    const sumText = () => { const L = ['Kondiedző – edzésösszefoglaló (' + perN + ')']; if (s.name) L.push('Név: ' + s.name); L.push(profLine); L.push(sumLine);
+      if (sumMusc.length) L.push('Legtöbbet dolgozott: ' + sumMusc.slice(0, 5).map(m => m.n).join(', '));
+      recs.forEach(o => { L.push(''); L.push(dFull(o.d) + (o.r.p ? ' – ' + o.r.p : '')); o.r.items.forEach(it => L.push((it.ok ? '✓ ' : '– ') + it.n + ' – ' + it.d + (it.ok ? '' : ' (kimaradt)'))); });
+      if (s.note) { L.push(''); L.push('Megjegyzés: ' + s.note); } return L.join('\n'); };
+    const share = () => { const t = sumText(), say = m => this.setState({ shareMsg: m });
+      if (navigator.share) navigator.share({ title: 'Kondiedző – edzésösszefoglaló', text: t }).catch(() => {});
+      else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => say('Vágólapra másolva. Illeszd be üzenetbe vagy e-mailbe.'), () => say('Nem sikerült másolni. Használd a nyomtatást.'));
+      else say('Ezen az eszközön nem megy a megosztás. Használd a nyomtatást.'); };
+    const mst = s.mine ? s.mine.status : '', nMine = s.mine ? s.mine.eq.length : 0;
+    const regAt = !isIn ? 0 : !s.mine ? 1 : mst !== 'approved' ? 2 : nMine ? 4 : 3;
+    const GS = [['Belépsz a terem e-mail-címével', 'Azzal a címmel, amelyik a honlapotokon is szerepel. A kódot oda küldjük, így biztos, hogy ti vagytok.'], ['Megadod a terem adatait', 'Név, város, honlap, kapcsolattartó.'],
+      ['Ellenőrzés', 'Megnézzük, hogy a cím a terem honlapjához tartozik-e. Ha nem egyértelmű, az üzemeltető hagyja jóvá.'], ['Feltöltöd a gépeket', 'Lefotózod a gépeket és eszközöket, és kiválasztod, melyik micsoda. A terem megjelenik az alkalmazásban.']];
+    const gymSteps = GS.map(([n, t], i) => { const done = i < regAt, cur = i === regAt; return { n, t, mark: done ? '✓' : String(i + 1), bg: done ? '#ECE7DE' : 'transparent', bd: cur || done ? '#ECE7DE' : '#6B645C' }; });
+    const adm = s.adm || { gyms: [], asks: [] }, one = v => Array.isArray(v) ? (v[0] || {}) : (v || {});
+    const admGyms = adm.gyms.map(g => ({ n: g.name, c: g.city || '–', web: g.website, href: /^https?:\/\//i.test(g.website) ? g.website : 'https://' + g.website, mail: one(g.gym_contacts).email || '–', contact: one(g.gym_contacts).contact || '–', note: g.check_note || 'Ellenőrzés folyamatban.',
+      when: String(g.created_at || '').slice(0, 10), ok: () => KB.adminGym(g.id, true), no: () => KB.adminGym(g.id, false) }));
+    const eqAll = Object.keys(D.eq).map(id => [id, D.eq[id].n]).sort((a, b) => a[1].localeCompare(b[1], 'hu'));
+    const admAsks = adm.asks.map(a => ({ img: a.photo_url, place: a.place || '–', opts: eqAll.map(([id, n]) => ({ n, pick: () => KB.adminAsk(a.id, id) })) }));
     const sc = s.screen;
     return {
-      isEdzes: sc === 'edzes', isNaptar: sc === 'naptar', isMeres: sc === 'meres', isEtkezes: sc === 'etkezes', isCikkek: sc === 'cikkek', isGepek: sc === 'gepek', isUtmutato: sc === 'utmutato',
+      isEdzes: sc === 'edzes', isNaptar: sc === 'naptar', isOsszef: sc === 'osszefoglalo', goEdzes: go('edzes'),
+      goOsszef: () => this.setState({ screen: 'osszefoglalo', sumPer: 'nap', art: '', gymOpen: false, loginOpen: false }), isMeres: sc === 'meres', isEtkezes: sc === 'etkezes', isCikkek: sc === 'cikkek', isGepek: sc === 'gepek', isUtmutato: sc === 'utmutato',
       sexOpts: opts([['ferfi', 'Férfi'], ['no', 'Nő']], 'sex'), ageOpts: opts(AG, 'age'), bodies, profOpen: s.profOpen, profClosed: !s.profOpen, togProf: set({ profOpen: !s.profOpen }),
       profTxt: (s.sex === 'no' ? 'Nő' : 'Férfi') + ' · ' + ageN + ' év · ' + bodyN.toLowerCase() + ' alkat', profHint: hints.join(' '), hasHint: hints.length > 0, mapF: D.maps[s.sex].f, mapB: D.maps[s.sex].b,
       ownOpts, myTools, hasOwn: myTools.length > 0, onPhoto, hasPhoto: !!s.myPhoto, myPhoto: s.myPhoto, photoName: s.photoName, ownLab: s.myPhoto ? 'Mi van a képen?' : 'Vagy válaszd ki',
-      askUnknown: set({ ownAsk: true }), ownAsk: s.ownAsk, ownTxt: myTools.length ? 'Saját: ' + myTools.map(t => t.n).join(', ') : '', goSajat: go('gepek'),
-      gymSteps, gymRegName: s.gymRegName, gymRegWeb: s.gymRegWeb, onGymRegName: e => this.setState({ gymRegName: e.target.value }), onGymRegWeb: e => this.setState({ gymRegWeb: e.target.value }),
-      onGymPhotos: e => this.setState({ gymPhotos: (e.target.files || []).length, gymReg: Math.max(this.state.gymReg, 1) }), gymPhotoTxt: s.gymPhotos ? s.gymPhotos + ' fotó kiválasztva' : 'Még nincs fotó.',
-      gymRegSend: () => { const n = this.state.gymRegName || '', w = this.state.gymRegWeb || ''; window.location.href = 'mailto:info@ori.hu?subject=' + encodeURIComponent('Terem csatlakozás: ' + n) + '&body=' + encodeURIComponent('Terem neve: ' + n + '\nHonlap: ' + w + '\n\nA gépek és eszközök fotóit csatoljátok ehhez a levélhez.'); this.setState({ gymReg: 2 }); },
+      askUnknown: () => KB.on ? KB.ask(this.state.myPhoto, gym.n) : this.setState({ askMsg: 'Ehhez be kell lépni. A belépés beállítás alatt áll.' }), ownAsk: s.ownAsk, ownTxt: myTools.length ? 'Saját: ' + myTools.map(t => t.n).join(', ') : '', goSajat: go('gepek'),
+      gymSteps, gymRegName: s.gymRegName, gymRegWeb: s.gymRegWeb, gymRegCity: s.gymRegCity, gymRegContact: s.gymRegContact,
+      onGymRegName: e => this.setState({ gymRegName: e.target.value }), onGymRegWeb: e => this.setState({ gymRegWeb: e.target.value }), onGymRegCity: e => this.setState({ gymRegCity: e.target.value }), onGymRegContact: e => this.setState({ gymRegContact: e.target.value }),
+      gymRegSend: () => { const st = this.state; if (!st.gymBusy) KB.regGym({ name: st.gymRegName, web: st.gymRegWeb, city: st.gymRegCity, contact: st.gymRegContact }); },
+      gymMsg: s.gymBusy ? 'Ellenőrizzük…' : s.gymMsg, hasGymMsg: s.gymBusy || !!s.gymMsg, regLogin: !isIn, regForm: isIn && !s.mine, hasMine: isIn && !!s.mine,
+      mineName: s.mine ? s.mine.n : '', mineSt: { pending: 'Jóváhagyásra vár', approved: 'Elfogadva', rejected: 'Elutasítva' }[mst] || '', mineNote: s.mine ? s.mine.note : '', mineOk: isIn && mst === 'approved', minePending: isIn && mst === 'pending',
+      goMine: () => { this.setState({ gym: mineKey, done: {}, finished: false, gymTouched: true, screen: 'gepek', catOpen: '' }); window.scrollTo(0, 0); }, recheck: () => KB.recheck(),
+      isAdmin: isIn && !!s.admin, admGyms, admAsks, admEmpty: !admGyms.length && !admAsks.length,
+      kbOn: KB.on, kbOff: !KB.on, authCode: s.authStep === 'code', authMail: s.authStep !== 'code', code: s.code, onCode: e => this.setState({ code: e.target.value }),
+      sendCode: () => { if (!this.state.authBusy) KB.sendCode(this.state.email); }, verify: () => { if (!this.state.authBusy) KB.verify(this.state.email, this.state.code); }, authBack: set({ authStep: '', authMsg: '', code: '' }),
+      authMsg: s.authBusy ? 'Egy pillanat…' : s.authMsg, hasAuthMsg: s.authBusy || !!s.authMsg, hasGoogle: !!KB.google, googleIn: () => KB.googleIn(), userMail: s.user ? s.user.email : '',
+      placeLab: ownPl ? 'Hely:' : 'Terem:', planTxt, canEdit, notEdit: !canEdit, noTools: !tools.length, catalog, onPlacePhoto, hasPend: !!s.pend, pend: s.pend,
+      askPlace: () => KB.on ? KB.ask(this.state.pend, gym.n) : this.setState({ askMsg: 'Ehhez be kell lépni. A belépés beállítás alatt áll.' }), askMsg: s.askMsg, hasAskMsg: !!s.askMsg,
+      editTitle: isMine ? 'A termed gépei' : 'Mi van ezen a helyen?', newPlace: s.newPlace, onNewPlace: e => this.setState({ newPlace: e.target.value }), addPlace, needLogin, canPlace: !needLogin,
+      openLogin: () => { this.setState({ loginOpen: true, gymOpen: false }); window.scrollTo(0, 0); }, myAsks, hasAsks: myAsks.length > 0,
+      pers: opts([['nap', 'Ma'], ['het', '7 nap'], ['ho', 'Hónap'], ['mind', 'Minden']], 'sumPer'), sumTiles: [{ l: 'Edzés', v: String(recs.length) }, { l: 'Idő', v: sm.min + ' perc' }, { l: 'Sorozat', v: String(sm.sets) }, { l: 'Plusz kalória', v: 'kb. ' + sm.kcal + ' kcal' }],
+      sumMusc, hasSumMusc: sumMusc.length > 0, sumDays, noSum: !recs.length, sumPerTxt: perN, sumHead: recs.length ? recs.length + ' edzés, ' + sm.min + ' perc' : 'Még nincs edzés', sumWho: (s.name ? s.name + ' · ' : '') + profLine,
+      sumEmpty: s.sumPer === 'nap' ? 'A mai edzés még nincs lezárva. Pipáld ki a gyakorlatokat, és zárd le.' : 'Ebben az időszakban még nincs lezárt edzés.',
+      name: s.name, onName: e => this.setState({ name: e.target.value }), note: s.note, hasNote: !!s.note, onNote: e => this.setState({ note: e.target.value }), share, printIt: () => window.print(),
+      mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: s.logged, notLogged: !s.logged,
-      login: set({ logged: true, loginOpen: false, profOpen: false }), logout: set({ logged: false, loginOpen: false }), email: s.email, onEmail: e => this.setState({ email: e.target.value }),
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn,
+      logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),
       today, hasPlan: nAll > 0, noPlan: nAll === 0, nextTxt, doneTxt: nDone + ' / ' + nAll + ' kész', pctW: (nAll ? Math.round(nDone / nAll * 100) : 0) + '%',
       timeTxt: 'Kb. ' + minAll + ' perc', sum: sum.concat([{ l: 'Plusz kalória', v: 'kb. ' + kcal + ' kcal' }]), muscTxt,
       kcalNote: 'Becslés ' + hu(kgw, 0) + ' kg testsúllyal, a kész gyakorlatok idejéből.', heatF: heat('f'), heatB: heat('b'), heatLegend, sumItems,
-      showFinish: allDone && !doneToday, showLeft: !allDone && !doneToday, leftTxt: 'Még ' + (nAll - nDone) + ' gyakorlat van hátra.', finish: () => this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: 1 }) }), calTitle: MCap + ' ' + YY, monthIn: MIN[MO], isFinished: doneToday, notFinished: !doneToday,
+      showFinish: allDone && !doneToday, showLeft: !allDone && !doneToday, leftTxt: 'Még ' + (nAll - nDone) + ' gyakorlat van hátra.', finish: () => this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: rec() }) }), calTitle: MCap + ' ' + YY, monthIn: MIN[MO], isFinished: doneToday, notFinished: !doneToday,
       views: opts([['ho', 'Hónap'], ['het', 'Hét']], 'calView'), isHo: s.calView === 'ho', isHet: s.calView === 'het', cells, week,
       selTitle: MCap + ' ' + s.day + '., ' + DN[wd(s.day) - 1].toLowerCase(), selStatus: ST[selSt].t + (selSt !== 'pihen' ? ' · ' + focusFor(s.day) : ''), selItems, selHas: selItems.length > 0, selRest: selItems.length === 0,
       calStats: [{ l: 'Kész', v: String(cK) }, { l: 'Kimaradt', v: String(cM) }, { l: 'Hátravan', v: String(cT) }],
@@ -217,7 +304,7 @@ class Component extends DCLogic {
       bmiPos: Math.min(Math.max((bmi - 15) / 25 * 100, 0), 100) + '%', bmiTxt: bmi ? hu(bmi) : '–', hasBmi: bmi > 0, circ, tBars, loadRows, hasLoad: loadRows.length > 0,
       foodTiles, foodLead: F.lead, fatNote: s.goal === 'fogy' || !!s.sel.has, supps: D.supps, meals: D.meals,
       cats: opts([['mind', 'Mind'], ['izom', 'Izomépítés'], ['fogy', 'Fogyás']], 'cat'), lead: arts[0], restArts: arts.slice(1), isArtList: !cur, isArt: !!cur, art: cur ? mkArt(cur) : mkArt(D.arts[0]), artBack: set({ art: '' }),
-      gyms, tools, toolCount: gym.eq.length + ' gép és eszköz', upName: s.upName, onUpName: e => this.setState({ upName: e.target.value }), upSend: set({ upSent: true }), upSent: s.upSent,
+      gyms, tools, toolCount: gymEq.length + ' gép és eszköz', upName: s.upName, onUpName: e => this.setState({ upName: e.target.value }), upSend: set({ upSent: true }), upSent: s.upSent,
       unkSt: { 'var': 'Felismerésre vár', op: 'Elküldve az üzemeltetőnek', mail: 'E-mail elküldve a terem kapcsolattartójának' }[s.unk], askOp: set({ unk: 'op' }), askMail: set({ unk: 'mail' }),
       makerSt: { 'var': 'Jóváhagyásra vár', ok: 'Jóváhagyva, megjelenik a gépnél', no: 'Elutasítva' }[s.maker], approve: set({ maker: 'ok' }), reject: set({ maker: 'no' })
     };

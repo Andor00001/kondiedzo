@@ -194,3 +194,53 @@ SPOTS_F[:] = [q for q in SPOTS_F if q[0] != 'has'] + [['has',50,31,'r','f'],['al
  ['kozelito',46,63,'l','f'],['tavolito',37,52,'l','f'],['csuklya',50,20,'l','b'],['alkar',69,43,'r','b'],['tavolito',38,47,'l','b']]
 CAUTION.append({'id':'nyak','n':'Nyak','ex':['nyak1','csu1','csu2'],'t':'Nyakpanasznál csak enyhe nyomással, rántás nélkül dolgozz. Ha fáj, hagyd ki.'})
 GYMS['oxy']['eq'] = GYMS['oxy']['eq'] + ['labda','kettlebell']
+
+# ---- 2026-12-17: szabadtéri kondipark, saját testsúly, katalógus a saját helyekhez ----
+def exr(id, n, eq, pri, sec, how, reps=None):
+    x = ex(id, n, eq, pri, sec, how)
+    if reps: x['reps'] = reps
+    return x
+NEW_EQ = [('rud','Húzódzkodó rúd','Szabadtéri'),('korlat','Tolódzkodó korlát','Szabadtéri'),('alacsonyrud','Alacsony rúd','Szabadtéri'),('haspad','Döntött haspad','Szabadtéri'),
+ ('k_mell','Szabadtéri mellnyomó gép','Szabadtéri'),('k_lehuzo','Szabadtéri lehúzó gép','Szabadtéri'),('k_evezo','Szabadtéri evezőgép','Szabadtéri'),('k_labtolo','Szabadtéri lábtoló gép','Szabadtéri'),
+ ('k_ellipszis','Légjáró','Szabadtéri'),('k_csavaro','Derékcsavaró korong','Szabadtéri'),('pad','Pad vagy lépcső','Tárgy'),('talaj','Saját testsúly, matrac','Eszköz nélkül')]
+LOCAL_IMGS = [k for k, _, _ in NEW_EQ]
+for k, n, kind in NEW_EQ: EQ[k] = {'n': n, 'kind': kind, 'img': 'img/' + k + '.jpg'}
+EX += [
+ exr('rud1','Húzódzkodás','rud','hat',['bicepsz','alkar'],['Fogd meg a rudat felső fogással, vállszélességnél kicsit szélesebben, és függeszkedj nyújtott karral.','Húzd fel magad, amíg az állad a rúd fölé ér. A könyököd lefelé és hátra mozogjon.','Lassan ereszkedj vissza nyújtott karig. Ha még nem megy, ugorj fel, és csak a leengedést csináld lassan.'],'3–8'),
+ exr('rud2','Függeszkedés','rud','alkar',['hat','vall'],['Fogd meg a rudat vállszélességben, és engedd le a lábad a földről.','A vállad húzd egy kicsit lefelé, a füledtől távol. Ne lógj lazán.','Tartsd meg, amíg a fogásod bírja, aztán lépj le. Ne ugorj.'],'20–30 mp'),
+ exr('rud3','Térdemelés függésben','rud','alsohas',['has','alkar'],['Függeszkedj a rúdon nyújtott karral, a lábad legyen zárva.','Húzd fel a térded a mellkasod felé, lendület nélkül.','Lassan engedd vissza. Ha himbálózol, állj meg két ismétlés között.']),
+ exr('kor1','Tolódzkodás','korlat','tricepsz',['mell','vall'],['Támaszkodj fel a két korlátra nyújtott karral, a vállad maradjon lent.','Ereszkedj le, amíg a felkarod nagyjából vízszintes. A könyököd hátrafelé mozogjon.','Nyomd ki magad nyújtott karig. Ha a vállad fáj, ne menj ilyen mélyre.'],'5–10'),
+ exr('kor2','Térdemelés támaszban','korlat','alsohas',['has'],['Támaszkodj fel a korlátra nyújtott karral, a törzsed legyen egyenes.','Húzd fel a térded csípőmagasságig, és tartsd meg egy pillanatra.','Lassan engedd le a lábad. A vállad közben ne essen a füledhez.']),
+ exr('ala1','Döntött húzódzkodás','alacsonyrud','hat',['bicepsz','csuklya'],['Feküdj a rúd alá, fogd meg vállszélességben, a sarkad a földön, a tested egyenes.','Húzd a mellkasod a rúdhoz, és zárd össze a lapockád.','Lassan engedd vissza nyújtott karig. Minél vízszintesebb a tested, annál nehezebb.']),
+ exr('ala2','Döntött fekvőtámasz rúdon','alacsonyrud','mell',['tricepsz','vall'],['Támaszkodj a rúdra vállszélességben, lépj hátra, amíg a tested egyenes vonal.','Engedd a mellkasod a rúdhoz, a könyököd kb. 45 fokban álljon a törzsedhez.','Nyomd ki magad. A csípőd ne lógjon be.']),
+ exr('hp1','Felülés döntött padon','haspad','has',[],['Akaszd be a lábfejed a görgő alá, a kezed tedd a mellkasodra.','Kilégzésre gömbölyítsd fel a törzsed, amíg a hasad teljesen megfeszül.','Lassan ereszkedj vissza, a derekad érjen le utoljára.']),
+ exr('hp2','Felülés törzsfordítással','haspad','ferde',['has'],['Akaszd be a lábfejed, a kezed tedd a halántékodhoz.','Felülés közben fordítsd a törzsed, a könyököd menjen az ellentétes térded felé.','Lassan ereszkedj vissza, és a következőnél fordulj a másik oldalra.']),
+ exr('km1','Mellnyomás szabadtéri gépen','k_mell','mell',['tricepsz','vall'],['Ülj be, a hátad támaszkodjon a háttámlának, és fogd meg a két fogantyút.','Told előre a fogantyúkat két másodperc alatt. A gép a saját testsúlyodat emeli.','Három másodperc alatt engedd vissza. Ha könnyű, lassíts még a visszaúton.']),
+ exr('kl1','Lehúzás szabadtéri gépen','k_lehuzo','hat',['bicepsz'],['Ülj be, és fogd meg a fejed fölötti fogantyúkat.','Húzd le a fogantyúkat vállmagasságig. A könyököd lefelé és hátra mozogjon.','Lassan engedd vissza, amíg a karod kinyúlik.']),
+ exr('ke1','Evezés szabadtéri gépen','k_evezo','hat',['bicepsz','csuklya'],['Ülj be, a talpad támaszd a lábtartóra, a hátad legyen egyenes.','Húzd magad felé a karokat, és zárd össze a lapockád.','Lassan nyújtsd ki a karod. A törzsed közben ne dőljön előre-hátra.']),
+ exr('kt1','Lábtolás szabadtéri gépen','k_labtolo','comb',['farizom'],['Ülj be, a talpad tedd vállszélességben a lábtartó lapra.','Told ki magad, de a térded ne feszítsd ki teljesen.','Lassan engedd vissza, amíg a térded nagyjából derékszögben hajlik.']),
+ exr('kc1','Törzscsavarás korongon','k_csavaro','ferde',['has'],['Állj a korongra, és fogd meg a kapaszkodót mindkét kézzel.','A vállad maradjon előre, a csípődet fordítsd jobbra, majd balra.','Lassan, kis mozgással dolgozz. Ne lendítsd, a derekad nem szereti.'],'10–15 oldalanként'),
+ exr('pad1','Fellépés padra','pad','comb',['farizom'],['Állj a pad vagy a lépcső elé, és lépj fel rá az egyik lábaddal, teljes talppal.','Told fel magad a fenti lábadból, amíg kiegyenesedsz. A lenti láb ne rúgjon el.','Lassan lépj vissza, és a sorozat végén cserélj lábat.'],'8–12 lábanként'),
+ exr('pad2','Tolódzkodás padon','pad','tricepsz',['vall'],['Ülj a pad szélére, a tenyered a csípőd mellett, az ujjaid előre néznek.','Csúsztasd le a feneked a padról, és ereszkedj le, amíg a könyököd derékszögben hajlik.','Nyomd ki magad. A hátad maradjon közel a padhoz.']),
+ exr('pad3','Bolgár kitörés','pad','farizom',['comb'],['Állj egy nagy lépésnyire a pad elé, a hátsó lábfejed tedd fel a padra.','Ereszkedj le egyenes törzzsel, amíg az elülső combod nagyjából vízszintes.','Az elülső sarkadból told fel magad. A sorozat végén cserélj lábat.'],'6–10 lábanként'),
+ exr('pad4','Vádliemelés lépcsőn','pad','vadli',[],['Állj a lépcső szélére a talpad elülső részével, és kapaszkodj meg.','Emelkedj lábujjhegyre, fent tartsd meg egy másodpercig.','Lassan engedd le a sarkad a lépcső szintje alá.'],'12–20'),
+ exr('t1','Guggolás','talaj','comb',['farizom'],['Állj vállszéles terpeszbe, a lábfejed nézzen enyhén kifelé.','Told hátra a csípőd, és guggolj le egyenes háttal, amíg a combod vízszintes.','A sarkadból állj fel. A térded a lábfejed irányába mozogjon.'],'12–20'),
+ exr('t2','Fekvőtámasz','talaj','mell',['tricepsz','vall'],['Támaszkodj a tenyeredre vállszélességben, a tested legyen egyenes vonal.','Engedd le a mellkasod a föld közelébe, a könyököd kb. 45 fokban álljon.','Nyomd ki magad. Ha nehéz, tedd le a térded.']),
+ exr('t3','Plank','talaj','has',['ferde','vall'],['Támaszkodj az alkarodra és a lábujjadra, a könyököd a vállad alatt.','Feszítsd meg a hasad és a farizmod, a tested legyen egyenes vonal.','Tartsd meg egyenletes légzéssel. Ha a derekad beesik, hagyd abba.'],'20–40 mp'),
+ exr('t4','Kitörés hátra','talaj','farizom',['comb'],['Állj egyenesen, a kezed tedd csípőre.','Lépj hátra egy nagyot, és ereszkedj le, amíg mindkét térded derékszögben hajlik.','Az elülső sarkadból told vissza magad. Váltott lábbal dolgozz.'],'8–12 lábanként'),
+ exr('t5','Csípőemelés a földön','talaj','hcomb',['farizom'],['Feküdj hanyatt, a talpad a földön, a sarkad közel a fenekedhez.','Told fel a csípőd, amíg a térded, a csípőd és a vállad egy vonalba kerül.','Fent szorítsd meg a farizmod, majd lassan engedd le.'],'12–20'),
+ exr('t6','Superman','talaj','derek',['farizom'],['Feküdj hasra, a karod nyújtsd a fejed elé.','Emeld meg egyszerre a karod és a lábad néhány centire a földtől.','Tartsd meg két másodpercig, majd lassan engedd le. A nyakad maradjon hosszú.'],'8–12'),
+ exr('t7','Oldalsó plank','talaj','ferde',['has'],['Feküdj az oldaladra, támaszkodj az alkarodra, a könyököd a vállad alatt.','Emeld meg a csípőd, amíg a tested egyenes vonal.','Tartsd meg, aztán cserélj oldalt.'],'15–30 mp oldalanként'),
+]
+WARM += [
+ {'id':'w3','n':'Bemelegítés légjárón','eq':'k_ellipszis','pri':'','sec':[],'time':'6–8 perc','pace':'könnyű','min':7,'how':['Állj a két pedálra, és fogd meg a kapaszkodót.','Lengesd a lábad előre-hátra nyugodt, sétáló tempóban.','Az utolsó percben nyújtsd meg egy kicsit a lépést.']},
+ {'id':'w4','n':'Bemelegítés helyben','eq':'talaj','pri':'','sec':[],'time':'5–6 perc','pace':'könnyű','min':6,'how':['Egy perc helyben járás magas térdemeléssel.','Karkörzés előre és hátra, majd csípőkörzés, fél-fél percig.','Tíz lassú guggolás, aztán tíz oldalra lépés.']},
+]
+DATA['hard'] += ['rud1','kor1','pad3']
+for _c in CAUTION:
+    _c['ex'] = _c['ex'] + {'terd':['kt1','pad1','pad3','t1','t4'],'derek':['t6','hp1','hp2','kc1'],'vall':['rud1','kor1','ala2','km1','t2','pad2'],'nyak':['hp1','hp2']}.get(_c['id'], [])
+DATA['catalog'] = [
+ ['Szabadtéri kondipark', ['rud','korlat','alacsonyrud','haspad','k_mell','k_lehuzo','k_evezo','k_labtolo','k_ellipszis','k_csavaro']],
+ ['Eszköz nélkül és kézi eszközök', ['talaj','pad','sulyzo','kettlebell','labda','gumi']],
+ ['Teremgépek', ['mellgep','pillango','lehuzo','evezo','vallgep','labtolo','labnyujto','labhajlito','csipotolo','hasgep','kabel','hiper','vadligep','futopad','kerekpar']],
+]
