@@ -1,7 +1,7 @@
 /* Kondiedző – kapcsolat a háttérrel: fiók, mentés, termek, fotók. Beállítás nélkül az app helyben működik. */
 (function () {
   var CFG = window.__KB_CFG || null, sb = null, uid = '', pushT = null, lastPush = '', busyPh = false;
-  var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google), requireLogin: !!(CFG && CFG.requireLogin) };
+  var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google && CFG.googleClient), requireLogin: !!(CFG && CFG.requireLogin) };
   var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log'];
   function app() { return window.__kd; }
   function set(o) { var a = app(); if (a) a.setState(o); }
@@ -42,7 +42,39 @@
       if (r.error) set({ authBusy: false, authMsg: hu(r.error) }); else set({ authBusy: false, authStep: '', code: '', authMsg: '', loginOpen: false });
     });
   };
-  KB.googleIn = function () { sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + '/' } }); };
+  /* Google: a Google saját belépőoldala ad egy igazolást (id_token), azt váltjuk be fiókra. Titkos kulcs nem kell. */
+  var GKEY = 'kondiedzo.g', gBack = null;
+  (function () {
+    var h = location.hash;
+    if (h.indexOf('id_token=') < 0 && h.indexOf('error=') < 0) return;
+    var q = {}; h.slice(1).split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+    var st = {}; try { st = JSON.parse(sessionStorage.getItem(GKEY) || '{}'); sessionStorage.removeItem(GKEY); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search + (st.screen ? '#' + st.screen : ''));
+    gBack = q.id_token && q.state && q.state === st.state ? { token: q.id_token, nonce: st.nonce } : { err: q.error || 'state' };
+  })();
+  function rnd() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  KB.googleIn = function () {
+    if (!CFG.googleClient) return;
+    var nonce = rnd(), state = rnd(), a = app();
+    set({ authBusy: true, authMsg: '' });
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)).then(function (d) {
+      var hashed = Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      try { sessionStorage.setItem(GKEY, JSON.stringify({ nonce: nonce, state: state, screen: a ? a.state.screen : '' })); } catch (e) {}
+      location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + [
+        ['client_id', CFG.googleClient], ['redirect_uri', location.origin + '/'], ['response_type', 'id_token'],
+        ['scope', 'openid email profile'], ['nonce', hashed], ['state', state], ['prompt', 'select_account']
+      ].map(function (p) { return p[0] + '=' + encodeURIComponent(p[1]); }).join('&');
+    });
+  };
+  function finishGoogle() {
+    if (!gBack) return; var g = gBack; gBack = null;
+    if (!g.token) { if (g.err !== 'access_denied') set({ loginOpen: true, authMsg: 'A Google-belépés nem sikerült. Próbáld újra.' }); return; }
+    set({ loginOpen: true, authBusy: true, authMsg: '' });
+    sb.auth.signInWithIdToken({ provider: 'google', token: g.token, nonce: g.nonce }).then(function (r) {
+      if (r.error) set({ authBusy: false, authMsg: 'A Google-belépés nem sikerült. Próbáld újra.' });
+      else set({ authBusy: false, authMsg: '', loginOpen: false });
+    });
+  }
   KB.out = function () { sb.auth.signOut().then(function () { set({ loginOpen: false }); }); };
 
   /* ---- saját adatok mentése a fiókba ---- */
@@ -162,5 +194,6 @@
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } });
     sb.auth.onAuthStateChange(function (ev, session) { setTimeout(function () { onUser(session && session.user); }, 0); });
     KB.loadGyms();
+    finishGoogle();
   };
 })();

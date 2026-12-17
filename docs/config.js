@@ -1,1 +1,1 @@
-window.__KB_CFG = {"url": "https://ieoeslxcnbhwavezfufa.supabase.co", "key": "sb_publishable_njarFQO671Wfd29o112UxA_tgZrL9tj", "google": false, "requireLogin": false};
+window.__KB_CFG = {"url": "https://ieoeslxcnbhwavezfufa.supabase.co", "key": "sb_publishable_njarFQO671Wfd29o112UxA_tgZrL9tj", "google": true, "requireLogin": false, "googleClient": "669537871113-vc8a8p5eod94sr701d08i6rceujaont4.apps.googleusercontent.com"};
