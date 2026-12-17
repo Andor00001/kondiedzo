@@ -36,16 +36,16 @@ function clean(t: string) {
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(req) });
   if (req.method !== "POST") return json(req, { error: "method" }, 405);
-  const auth = req.headers.get("Authorization") ?? "";
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const url = Deno.env.get("SUPABASE_URL")!;
-  const userClient = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: auth } } });
-  const { data: u } = await userClient.auth.getUser();
+  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false, autoRefreshToken: false } });
+  if (!token) return json(req, { error: "auth" }, 401);
+  const { data: u } = await admin.auth.getUser(token);
   if (!u?.user?.email) return json(req, { error: "auth" }, 401);
   let gymId = "";
   try { gymId = String((await req.json()).gym_id ?? ""); } catch { /* üres */ }
   if (!/^[0-9a-f-]{36}$/i.test(gymId)) return json(req, { error: "gym_id" }, 400);
 
-  const admin = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: gym } = await admin.from("gyms").select("id, owner, name, website, status").eq("id", gymId).maybeSingle();
   if (!gym || gym.owner !== u.user.id) return json(req, { error: "not_found" }, 404);
   if (gym.status !== "pending") return json(req, { status: gym.status });
