@@ -185,7 +185,7 @@ class Component extends DCLogic {
       items: ids.map(id => { const on = edEq.indexOf(id) >= 0, n = D.ex.filter(x => x.eq === id).length; return { n: D.eq[id].n, img: D.eq[id].img, pick: togEq(id), pressed: on ? 'true' : 'false',
         lab: on ? (s.pend ? 'Erre cserélem a fotót' : 'Hozzáadva · törlöm') : 'Ez az', sub: n ? n + ' gyakorlat' : 'Bemelegítés', bbg: on ? INK : ACC, bd: on ? INK : 'transparent' }; }) }));
     const onPlacePhoto = e => { const f = e.target.files && e.target.files[0]; if (f) shrink(f, d => this.setState({ pend: d, askMsg: '' })); };
-    const needLogin = KB.on && !isIn;
+    const needLogin = KB.on && !!KB.requireLogin && !isIn;
     const addPlace = () => { const st = this.state, n = (st.newPlace || '').trim(); if (!n) return; const id = 'p' + Date.now().toString(36);
       this.setState({ places: (st.places || []).concat([{ id, n: n.slice(0, 60), eq: ['talaj'] }]), newPlace: '', gym: id, done: {}, finished: false, gymTouched: true, catOpen: '', pend: '' }); window.scrollTo(0, 0); };
     const myAsks = (s.asks || []).map(a => { const ok = a.status === 'answered' && eqOk(a.answer_eq); return { img: a.photo_url, st: ok ? 'Megvan: ' + D.eq[a.answer_eq].n : 'Válaszra vár', canAdd: ok && canEdit && edEq.indexOf(a.answer_eq) < 0, add: () => putEq(a.answer_eq, a.photo_url), del: () => KB.dropAsk(a.id) }; });

@@ -1,7 +1,7 @@
 /* Kondiedző – kapcsolat a háttérrel: fiók, mentés, termek, fotók. Beállítás nélkül az app helyben működik. */
 (function () {
   var CFG = window.__KB_CFG || null, sb = null, uid = '', pushT = null, lastPush = '', busyPh = false;
-  var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google) };
+  var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google), requireLogin: !!(CFG && CFG.requireLogin) };
   var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log'];
   function app() { return window.__kd; }
   function set(o) { var a = app(); if (a) a.setState(o); }
@@ -31,7 +31,7 @@
     set({ authBusy: true, authMsg: '' });
     sb.auth.signInWithOtp({ email: email, options: { shouldCreateUser: true, emailRedirectTo: location.origin + '/' } }).then(function (r) {
       if (r.error) set({ authBusy: false, authMsg: hu(r.error) });
-      else set({ authBusy: false, authStep: 'code', code: '', email: email, resendAt: Date.now() + 60000, authMsg: 'Elküldtük a belépő linket és egy 6 jegyű kódot. Nézd meg a spam mappát is.' });
+      else set({ authBusy: false, authStep: 'code', code: '', email: email, resendAt: Date.now() + 60000, authMsg: 'Elküldtük a belépő levelet. Kattints a benne lévő linkre, vagy írd be ide a kódot. Nézd meg a spam mappát is.' });
     });
   };
   KB.verify = function (email, code) {
@@ -116,7 +116,7 @@
   KB.addEq = function (type, dataUrl) {
     var m = app().state.mine; if (!m) return;
     var go = function (url) { return sb.from('gym_equipment').upsert({ gym_id: m.id, eq_type: type, photo_url: url || '' }, { onConflict: 'gym_id,eq_type' }).then(function (r) { if (r.error) set({ gymMsg: hu(r.error) }); return Promise.all([KB.loadMine(), KB.loadGyms()]); }); };
-    return dataUrl ? KB.upload(dataUrl, 'terem-' + type).then(go, function () { return go(''); }) : go('');
+    return !dataUrl ? go('') : /^https?:/.test(dataUrl) ? go(dataUrl) : KB.upload(dataUrl, 'terem-' + type).then(go, function () { return go(''); });
   };
   KB.delEq = function (type) {
     var m = app().state.mine; if (!m) return;
