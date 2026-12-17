@@ -47,8 +47,8 @@ open(OUT + '/logic.js', 'w').write(logic)
 shutil.copy(R + '/web/backend.js', OUT + '/backend.js'); shutil.copy(R + '/web/vendor/supabase.js', OUT + '/supabase.js')
 CFG = json.load(open(R + '/web/backend/config.json')) if os.path.exists(R + '/web/backend/config.json') else None
 open(OUT + '/config.js', 'w').write('window.__KB_CFG = ' + json.dumps(CFG) + ';\n')
-shutil.copy(R + '/web/runtime.js', OUT + '/runtime.js')
-V = hashlib.md5((dj + logic + body + open(R + '/web/backend.js').read() + open(R + '/web/runtime.js').read() + json.dumps(CFG) + str(sorted((f, os.path.getsize(OUT + '/img/' + f)) for f in os.listdir(OUT + '/img')))).encode()).hexdigest()[:8]
+shutil.copy(R + '/web/runtime.js', OUT + '/runtime.js'); shutil.copy(R + '/web/timer.js', OUT + '/timer.js')
+V = hashlib.md5((dj + logic + body + open(R + '/web/backend.js').read() + open(R + '/web/runtime.js').read() + open(R + '/web/timer.js').read() + json.dumps(CFG) + str(sorted((f, os.path.getsize(OUT + '/img/' + f)) for f in os.listdir(OUT + '/img')))).encode()).hexdigest()[:8]
 INSTALL = open(R + '/web/install.html').read()
 page = f'''<!doctype html>
 <html lang="hu">
@@ -76,6 +76,7 @@ page = f'''<!doctype html>
 <script src="supabase.js?v=2"></script>
 <script src="config.js?v={V}"></script>
 <script src="backend.js?v={V}"></script>
+<script src="timer.js?v={V}"></script>
 <script src="runtime.js?v={V}"></script>
 <script src="logic.js?v={V}"></script>
 </body>
@@ -97,7 +98,7 @@ man = {'name': 'Kondiedző', 'short_name': 'Kondiedző', 'description': 'Edzést
        'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                  {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
 open(OUT + '/manifest.webmanifest', 'w').write(json.dumps(man, ensure_ascii=False, indent=1))
-files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f for f in sorted(os.listdir(OUT + '/img'))]
+files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'timer.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f for f in sorted(os.listdir(OUT + '/img'))]
 sw = f'''const C = 'kondiedzo-{V}';
 const PRE = {json.dumps(files)};
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(PRE)).then(() => self.skipWaiting())); }});

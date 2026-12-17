@@ -142,6 +142,21 @@ rep("logged: s.logged, notLogged: !s.logged,", "logged: isIn, notLogged: !isIn,"
 rep("login: set({ logged: true, loginOpen: false, profOpen: false }), logout: set({ logged: false, loginOpen: false }),", "logout: () => { if (KB.on) KB.out(); },")
 rep("finish: () => this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: 1 }) }),", "finish: () => this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: rec() }) }),")
 rep("gyms, tools, toolCount: gym.eq.length + ' gép és eszköz',", "gyms, tools, toolCount: gymEq.length + ' gép és eszköz',")
+# 2026-12-18: sorozatonkénti jelölés + pihenőidőzítő
+rep("    const view = (x, i) => {\n", """    const restSec = t => { const m = /(\\d+)(?:–(\\d+))?\\s*(mp|perc)/.exec(t || ''); if (!m) return 60; const v = m[2] ? (+m[1] + +m[2]) / 2 : +m[1]; return Math.round(m[3] === 'perc' ? v * 60 : v); };
+    const setsOf = (dn, x) => dn['s:' + x.id] || (dn[x.id] ? dose.setsN : 0);
+    const nextEx = x => { const l = listFor(TD), i = l.findIndex(y => y.id === x.id), dn = this.state.done, r = i < 0 ? null : l.slice(i + 1).find(y => !dn[y.id]); return r ? r.n : ''; };
+    const tickSet = (x, k) => () => { const dn = Object.assign({}, this.state.done), cur = setsOf(dn, x), n = k <= cur ? k - 1 : k;
+      if (n > 0) dn['s:' + x.id] = n; else delete dn['s:' + x.id];
+      if (n >= dose.setsN) dn[x.id] = true; else delete dn[x.id];
+      this.setState({ done: dn });
+      const T = window.KDTimer; if (!T) return;
+      if (n > cur) { const last = n >= dose.setsN, nx = last ? nextEx(x) : ''; if (!last) T.start(restSec(dose.rest), x.n + ' · jön a ' + (n + 1) + '. sorozat'); else if (nx) T.start(restSec(dose.rest), 'jön: ' + nx); else T.stop(); } else T.stop(); };
+    const setRow = x => { const c = setsOf(s.done, x); return Array.from({ length: dose.setsN }, (_, i) => { const on = i < c; return { t: String(i + 1), pick: tickSet(x, i + 1), pressed: on ? 'true' : 'false', bg: on ? INK : 'transparent', fg: on ? CREAM : INK, lab: (i + 1) + '. sorozat' + (on ? ', kész' : '') }; }); };
+    const togDone = x => () => { const dn = Object.assign({}, this.state.done); if (dn[x.id]) { delete dn[x.id]; delete dn['s:' + x.id]; } else { dn[x.id] = true; dn['s:' + x.id] = dose.setsN; } this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); };
+    const view = (x, i) => {
+""")
+rep("pick: togIn('done', x.id), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész',", "pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', hasSets: !x.time, setRow: x.time ? [] : setRow(x), setHint: x.time ? '' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').',")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

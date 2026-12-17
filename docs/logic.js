@@ -71,6 +71,17 @@ class Component extends DCLogic {
     const tot = (n, r) => { const m = /^(\d+)(?:–(\d+))?\s*(.*)$/.exec(r); return m ? (m[2] ? n * m[1] + '–' + n * m[2] : String(n * m[1])) + ' ' + (m[3] || 'db') : n + ' × ' + r; };
     const repsTxt = r => /^\d+(–\d+)?$/.test(r) ? r + ' ismétlés' : r;
     const doseTxt = x => x.time ? x.time + ', ' + x.pace + ' tempó' : dose.sets + ' × ' + repsOf(x) + ' · pihenő ' + dose.rest;
+    const restSec = t => { const m = /(\d+)(?:–(\d+))?\s*(mp|perc)/.exec(t || ''); if (!m) return 60; const v = m[2] ? (+m[1] + +m[2]) / 2 : +m[1]; return Math.round(m[3] === 'perc' ? v * 60 : v); };
+    const setsOf = (dn, x) => dn['s:' + x.id] || (dn[x.id] ? dose.setsN : 0);
+    const nextEx = x => { const l = listFor(TD), i = l.findIndex(y => y.id === x.id), dn = this.state.done, r = i < 0 ? null : l.slice(i + 1).find(y => !dn[y.id]); return r ? r.n : ''; };
+    const tickSet = (x, k) => () => { const dn = Object.assign({}, this.state.done), cur = setsOf(dn, x), n = k <= cur ? k - 1 : k;
+      if (n > 0) dn['s:' + x.id] = n; else delete dn['s:' + x.id];
+      if (n >= dose.setsN) dn[x.id] = true; else delete dn[x.id];
+      this.setState({ done: dn });
+      const T = window.KDTimer; if (!T) return;
+      if (n > cur) { const last = n >= dose.setsN, nx = last ? nextEx(x) : ''; if (!last) T.start(restSec(dose.rest), x.n + ' · jön a ' + (n + 1) + '. sorozat'); else if (nx) T.start(restSec(dose.rest), 'jön: ' + nx); else T.stop(); } else T.stop(); };
+    const setRow = x => { const c = setsOf(s.done, x); return Array.from({ length: dose.setsN }, (_, i) => { const on = i < c; return { t: String(i + 1), pick: tickSet(x, i + 1), pressed: on ? 'true' : 'false', bg: on ? INK : 'transparent', fg: on ? CREAM : INK, lab: (i + 1) + '. sorozat' + (on ? ', kész' : '') }; }); };
+    const togDone = x => () => { const dn = Object.assign({}, this.state.done); if (dn[x.id]) { delete dn[x.id]; delete dn['s:' + x.id]; } else { dn[x.id] = true; dn['s:' + x.id] = dose.setsN; } this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); };
     const view = (x, i) => {
       const e = D.eq[x.eq], on = !!s.done[x.id], cau = cautionFor(x), mk = s.maker === 'ok' && !!e.maker, an = x.anim || '', showAn = !!an && !!s.anim[x.id];
       return { num: ('0' + (i + 1)).slice(-2), n: x.n, img: eqImg(x.eq), pic: showAn ? an : eqImg(x.eq), hasAnim: !!an, togAnim: togIn('anim', x.id), animBtn: showAn ? 'Fotó' : 'Mozgás', animPressed: showAn ? 'true' : 'false', alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,
@@ -79,7 +90,7 @@ class Component extends DCLogic {
           : [{ l: 'Sorozat', v: dose.sets }, { l: 'Ismétlés', v: repsOf(x) }, { l: 'Összesen', v: tot(dose.setsN, repsOf(x)) }, { l: 'Pihenő', v: dose.rest }, { l: 'Idő', v: 'kb. ' + dose.min + ' perc' }],
         dose: doseTxt(x), clock: '',
         how: x.how.map(t => ({ t })), hasCau: !!cau, cau, hasMk: mk, mk: e.maker || '',
-        pick: togIn('done', x.id), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész',
+        pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', hasSets: !x.time, setRow: x.time ? [] : setRow(x), setHint: x.time ? '' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').',
         bbg: on ? INK : 'transparent', bfg: on ? CREAM : INK, ck: on ? CREAM : 'transparent' };
     };
     const muscles = M.map(([id, n]) => Object.assign({ n, pick: togIn('sel', id) }, chip(!!s.sel[id])));
