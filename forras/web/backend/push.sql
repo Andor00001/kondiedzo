@@ -6,7 +6,7 @@ create table if not exists public.push_subs (
   p256dh text not null,
   auth text not null,
   days int[] not null default '{1,3,5}',
-  hour int not null default 10 check (hour between 5 and 22),
+  hour int not null default 10 check (hour between 0 and 23),
   enabled boolean not null default true,
   last_sent date,
   created_at timestamptz not null default now()
