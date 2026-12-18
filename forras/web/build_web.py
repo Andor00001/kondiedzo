@@ -22,7 +22,7 @@ def url(m):
         if src.endswith('.jpg'):
             im = Image.open(src); im.thumbnail((1600, 1600)); im.save(dst, quality=80, optimize=True, progressive=True)
         else: shutil.copy(src, dst)
-    return 'img/' + name
+    return 'img/' + name + '?v=' + hashlib.md5(open(dst, 'rb').read()).hexdigest()[:8]
 BL = re.compile(r'/_blob/([0-9a-f]{32})')
 # data a nyilvános változathoz
 D = copy.deepcopy(d.DATA)
@@ -99,10 +99,10 @@ man = {'name': 'Kondiedző', 'short_name': 'Kondiedző', 'description': 'Edzést
        'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                  {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
 open(OUT + '/manifest.webmanifest', 'w').write(json.dumps(man, ensure_ascii=False, indent=1))
-files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'timer.js?v=' + V, 'coach.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f for f in sorted(os.listdir(OUT + '/img'))]
+files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'timer.js?v=' + V, 'coach.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f + ('?v=' + hashlib.md5(open(OUT + '/img/' + f, 'rb').read()).hexdigest()[:8] if ('img/' + f + '?v=') in (dj + body + helmet) else '') for f in sorted(os.listdir(OUT + '/img'))]
 sw = f'''const C = 'kondiedzo-{V}';
 const PRE = {json.dumps(files)};
-self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(PRE)).then(() => self.skipWaiting())); }});
+self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(PRE.map(u => new Request(u, {{ cache: 'reload' }})))).then(() => self.skipWaiting())); }});
 self.addEventListener('activate', e => {{ e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); }});
 self.addEventListener('fetch', e => {{
   if (e.request.method !== 'GET') return;
