@@ -226,5 +226,6 @@ b = b.replace('background:#8E877E"></span>8 hete</span>', 'background:#8E877E"><
 b = b.replace('Izomtérkép · kondiedzo.hu', 'Kondiedző · kondiedzo.hu')
 b = b.replace('<a href="adatvedelem.html">', '<a href="adatvedelem.html" style="display:inline-block;padding:12px 0;min-height:44px;box-sizing:border-box">')
 b = b.replace('{{c.a}} → <strong style="color:#151311">{{c.b}}</strong> · {{c.diff}}', '{{c.a}}{{c.arr}}<strong style="color:#151311">{{c.b}}</strong>{{c.dot}}{{c.diff}}')
+b = b.replace('linear-gradient(90deg,rgba(14,13,12,0.9) 0%,rgba(14,13,12,0.72) 55%,rgba(14,13,12,0.55) 100%)', 'linear-gradient(90deg,rgba(14,13,12,0.78) 0%,rgba(14,13,12,0.45) 55%,rgba(14,13,12,0.2) 100%)')
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))
