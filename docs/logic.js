@@ -216,6 +216,21 @@ class Component extends DCLogic {
       remDayChips, remHourChips, remOnNow: rOn, remOffNow: !rOn, remCanTry: isIn, remNeedLogin: !isIn,
       remTurnOn: () => KB.pushOn && KB.pushOn(this.state.remDays || remDef, this.state.remHour || 10), remTurnOff: () => KB.pushOffNow && KB.pushOffNow(),
       remMsg: s.remBusy ? 'Egy pillanat…' : (s.remMsg || ''), hasRemMsg: !!s.remBusy || !!s.remMsg };
+    const recRows = Object.keys(wlog).map(id => { const x = EXI[id], h = wlog[id] || []; if (!x || !h.length) return null; const W = WSTEP[x.eq]; let best = null;
+        h.forEach(e => (e.s || []).forEach(z => { const sc = W ? z.w * (1 + z.r / 30) : z.r; if (!best || sc > best.sc) best = { sc, w: z.w, r: z.r, d: e.d }; }));
+        return best ? { n: x.n, v: W ? (best.w + '').replace('.', ',') + ' kg × ' + best.r : best.r + ' ismétlés', d: sDl(best.d), k: best.d } : null; }).filter(Boolean).sort((a, b) => SKEY(b.k) - SKEY(a.k));
+    const bdg = (ok, t, sub) => ({ t, sub, op: ok ? '1' : '0.4', bg: ok ? '#C4532D' : 'transparent', fg: ok ? '#FFFFFF' : '#151311', mark: ok ? '✓' : '·', lab: t + (ok ? ', megszerezve' : ', még nincs meg') });
+    const nLog = Object.keys(s.log || {}).length;
+    const PP = s.progPics || [];
+    const progVals = { recRows, hasRec: recRows.length > 0, noRec: !recRows.length,
+      badges: [bdg(nLog >= 1, 'Első edzés', nLog >= 1 ? 'Megvan.' : 'Zárd le az első edzést.'), bdg(nLog >= 10, '10 edzés', Math.min(nLog, 10) + ' / 10'), bdg(streak >= 4, '4 hetes sorozat', Math.min(streak, 4) + ' / 4 hét'),
+        bdg(Object.keys(s.sugOk || {}).length > 0, 'Első súlyemelés', Object.keys(s.sugOk || {}).length ? 'Megvan.' : 'Fogadj el egy súlyemelési javaslatot.')],
+      progIn: isIn, progOut: !isIn, progEmpty: isIn && !PP.length, progHas: isIn && PP.length > 0,
+      progPics: PP.map(p => ({ url: p.url, d: (() => { const q = p.d.split('-'); return q.length === 3 ? q[0] + '. ' + MNS[+q[1] - 1] + ' ' + (+q[2]) + '.' : p.d; })(), alt: 'Fejlődési fotó, ' + p.d,
+        ask: () => this.setState({ progAsk: p.path }), asking: s.progAsk === p.path, notAsking: s.progAsk !== p.path,
+        del: () => KB.progDel && KB.progDel(p.path), no: () => this.setState({ progAsk: '' }) })),
+      onProg: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f && KB.progUp) shrink(f, d => KB.progUp(d)); },
+      progMsg: s.progBusy ? 'Feltöltés…' : (s.progMsg || ''), hasProgMsg: !!s.progBusy || !!s.progMsg };
     const wPanel = x => { const top = topOf(repsOf(x)); if (x.time || !top) return null;
       const W = WSTEP[x.eq], d = draftOf(s, x), L = lastOf(x), sg = sugOf(x), dn = s.done['w:' + x.id] || [];
       const no = (s.sugNo || {})[x.id] === (sg && sg.key), acc = (s.sugOk || {})[x.id] === (sg && sg.key), showSug = !!sg && !no && !acc && !dn.length;
@@ -448,7 +463,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals, ...progVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),

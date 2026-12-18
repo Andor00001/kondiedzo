@@ -151,6 +151,32 @@
     }).then(function () { set({ remBusy: false, remOn: false, remMsg: 'Kikapcsolva. Bármikor visszakapcsolhatod.' }); }, function () { set({ remBusy: false, remMsg: 'Nem sikerült kikapcsolni. Próbáld újra.' }); });
   };
 
+  /* ---- privát fejlődési fotók ---- */
+  KB.progLoad = function () {
+    if (!uid) { set({ progPics: [] }); return; }
+    sb.storage.from('progress').list(uid, { limit: 200, sortBy: { column: 'name', order: 'desc' } }).then(function (r) {
+      var fs = (r.data || []).filter(function (f) { return /\.jpe?g$/i.test(f.name); });
+      if (!fs.length) { set({ progPics: [] }); return; }
+      var paths = fs.map(function (f) { return uid + '/' + f.name; });
+      return sb.storage.from('progress').createSignedUrls(paths, 3600).then(function (q) {
+        set({ progPics: (q.data || []).filter(function (x) { return x.signedUrl; }).map(function (x) { return { path: x.path, url: x.signedUrl, d: x.path.split('/')[1].slice(0, 10) }; }) });
+      });
+    }).catch(function () { set({ progMsg: 'A fotókat most nem sikerült betölteni.' }); });
+  };
+  KB.progUp = function (dataUrl) {
+    if (!uid) { set({ progMsg: 'Lépj be, és a fotók a privát tárhelyedre kerülnek.' }); return; }
+    var d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+    var path = uid + '/' + day + '-' + Date.now().toString(36) + '.jpg';
+    set({ progBusy: true, progMsg: '' });
+    sb.storage.from('progress').upload(path, blobOf(dataUrl), { contentType: 'image/jpeg' }).then(function (r) {
+      set({ progBusy: false, progMsg: r.error ? 'Nem sikerült feltölteni. Próbáld újra.' : 'Elmentve. Csak te látod.' }); if (!r.error) KB.progLoad();
+    });
+  };
+  KB.progDel = function (path) {
+    if (!uid || String(path).indexOf(uid + '/') !== 0) return;
+    sb.storage.from('progress').remove([path]).then(function (r) { set({ progMsg: r.error ? 'Nem sikerült törölni.' : 'Törölve.', progAsk: '' }); KB.progLoad(); });
+  };
+
   /* ---- termek ---- */
   function shape(g) {
     var eq = [], ph = {}; (g.gym_equipment || []).forEach(function (e) { eq.push(e.eq_type); if (e.photo_url) ph[e.eq_type] = e.photo_url; });
@@ -224,9 +250,9 @@
     var id = user ? user.id : '';
     if (id === uid) return;
     uid = id; lastPush = '';
-    if (!user) { set({ user: null, admin: false, mine: null, adm: null, asks: [] }); return; }
+    if (!user) { set({ user: null, admin: false, mine: null, adm: null, asks: [], progPics: [] }); return; }
     set({ user: { id: user.id, email: user.email || '' }, authStep: '', authMsg: '', code: '' });
-    pull(); KB.loadMine(); KB.loadAsks(); KB.pushState();
+    pull(); KB.loadMine(); KB.loadAsks(); KB.pushState(); KB.progLoad();
     sb.rpc('is_admin').then(function (r) { if (r.data === true) { set({ admin: true }); KB.loadAdmin(); } });
   }
   KB.start = function () {

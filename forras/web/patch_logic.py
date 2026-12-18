@@ -330,6 +330,24 @@ rep("    const warm = warm0 && warmMin ? Object.assign({}, warm0, { time: warmMi
 rep("const a = (warm ? [warm] : []).concat(pickEx(split(k)));", "const a = (warm ? [warmFor(split(k))] : []).concat(pickEx(split(k)));")
 rep("hasSets: !x.time, setRow:", "isWB: !!x.isWB, wbGuide: () => { if (window.KDTimer && x.steps) window.KDTimer.seq(x.steps.map(z => ({ t: z[0], sec: z[1] })), 'Mehet az edzés!'); }, wbSkip: () => { const dn = Object.assign({}, this.state.done); dn[x.id] = true; dn['skip:' + x.id] = true; this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); }, wbGuideTxt: 'Végigvezetsz (' + (x.time || '') + ')', hasSets: !x.time, setRow:")
 rep("musc: x.time ? 'Keringés, egész test' :", "musc: x.isWB ? 'A mai izmokhoz igazítva' : x.time ? 'Keringés, egész test' :")
+# 2026-12-18: rekordok, jelvények, fejlődési fotók
+rep("    const wPanel = x => {", """    const recRows = Object.keys(wlog).map(id => { const x = EXI[id], h = wlog[id] || []; if (!x || !h.length) return null; const W = WSTEP[x.eq]; let best = null;
+        h.forEach(e => (e.s || []).forEach(z => { const sc = W ? z.w * (1 + z.r / 30) : z.r; if (!best || sc > best.sc) best = { sc, w: z.w, r: z.r, d: e.d }; }));
+        return best ? { n: x.n, v: W ? (best.w + '').replace('.', ',') + ' kg × ' + best.r : best.r + ' ismétlés', d: sDl(best.d), k: best.d } : null; }).filter(Boolean).sort((a, b) => SKEY(b.k) - SKEY(a.k));
+    const bdg = (ok, t, sub) => ({ t, sub, op: ok ? '1' : '0.4', bg: ok ? '#C4532D' : 'transparent', fg: ok ? '#FFFFFF' : '#151311', mark: ok ? '✓' : '·', lab: t + (ok ? ', megszerezve' : ', még nincs meg') });
+    const nLog = Object.keys(s.log || {}).length;
+    const PP = s.progPics || [];
+    const progVals = { recRows, hasRec: recRows.length > 0, noRec: !recRows.length,
+      badges: [bdg(nLog >= 1, 'Első edzés', nLog >= 1 ? 'Megvan.' : 'Zárd le az első edzést.'), bdg(nLog >= 10, '10 edzés', Math.min(nLog, 10) + ' / 10'), bdg(streak >= 4, '4 hetes sorozat', Math.min(streak, 4) + ' / 4 hét'),
+        bdg(Object.keys(s.sugOk || {}).length > 0, 'Első súlyemelés', Object.keys(s.sugOk || {}).length ? 'Megvan.' : 'Fogadj el egy súlyemelési javaslatot.')],
+      progIn: isIn, progOut: !isIn, progEmpty: isIn && !PP.length, progHas: isIn && PP.length > 0,
+      progPics: PP.map(p => ({ url: p.url, d: (() => { const q = p.d.split('-'); return q.length === 3 ? q[0] + '. ' + MNS[+q[1] - 1] + ' ' + (+q[2]) + '.' : p.d; })(), alt: 'Fejlődési fotó, ' + p.d,
+        ask: () => this.setState({ progAsk: p.path }), asking: s.progAsk === p.path, notAsking: s.progAsk !== p.path,
+        del: () => KB.progDel && KB.progDel(p.path), no: () => this.setState({ progAsk: '' }) })),
+      onProg: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f && KB.progUp) shrink(f, d => KB.progUp(d)); },
+      progMsg: s.progBusy ? 'Feltöltés…' : (s.progMsg || ''), hasProgMsg: !!s.progBusy || !!s.progMsg };
+    const wPanel = x => {""")
+rep("...strVals, ...pgVals,", "...strVals, ...pgVals, ...progVals,")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

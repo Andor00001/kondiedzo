@@ -207,7 +207,7 @@ b = b.replace(_s, _s + '\n' + open(R + 'wft.html').read().strip() + '\n')
 # 2026-12-18: erőpontszám a Mérés fülön, a grafikonok elején
 _g = '<div style="display:flex;flex-wrap:wrap;gap:24px">\n<div style="flex:1 1 480px;min-width:0;box-sizing:border-box;background:#FBF8F3;border:1px solid #CFC7BA;padding:24px;display:flex;flex-direction:column;gap:16px"><div><h3 style="margin:0;font-family:\'Archivo\',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px">Testsúly, 8 hét'
 assert b.count(_g) == 1, b.count(_g)
-b = b.replace(_g, _g.replace('gap:24px">\n', 'gap:24px">\n' + open(R + 'wstr.html').read().strip() + '\n', 1))
+b = b.replace(_g, _g.replace('gap:24px">\n', 'gap:24px">\n' + open(R + 'wstr.html').read().strip() + '\n' + open(R + 'wprog2.html').read().strip() + '\n', 1))
 b = b.replace('<svg viewBox="0 0 640 250" role="img" aria-label="Testsúly', '<svg class="kd-chart" viewBox="0 0 640 250" role="img" aria-label="Testsúly')
 # 2026-12-18: programív a Naptár tetején
 _c = 'padding-top:40px;padding-bottom:88px;display:flex;flex-direction:column;gap:32px">'
