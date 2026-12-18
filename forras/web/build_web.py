@@ -99,7 +99,7 @@ man = {'name': 'Kondiedző', 'short_name': 'Kondiedző', 'description': 'Edzést
        'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
                  {'src': 'icons/maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}
 open(OUT + '/manifest.webmanifest', 'w').write(json.dumps(man, ensure_ascii=False, indent=1))
-files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'timer.js?v=' + V, 'coach.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f + ('?v=' + hashlib.md5(open(OUT + '/img/' + f, 'rb').read()).hexdigest()[:8] if ('img/' + f + '?v=') in (dj + body + helmet) else '') for f in sorted(os.listdir(OUT + '/img'))]
+files = ['./', 'index.html', 'data.js?v=' + V, 'supabase.js?v=2', 'config.js?v=' + V, 'backend.js?v=' + V, 'timer.js?v=' + V, 'coach.js?v=' + V, 'runtime.js?v=' + V, 'logic.js?v=' + V, 'manifest.webmanifest'] + ['img/' + f + ('?v=' + hashlib.md5(open(OUT + '/img/' + f, 'rb').read()).hexdigest()[:8] if ('img/' + f + '?v=') in (dj + body + helmet) else '') for f in sorted(os.listdir(OUT + '/img')) if re.match(r'(hero|bodyf|bodyb|f_|m_|gym1)', f)]  # a többi kép első megnézéskor kerül a tárba
 sw = f'''const C = 'kondiedzo-{V}';
 const PRE = {json.dumps(files)};
 self.addEventListener('install', e => {{ e.waitUntil(caches.open(C).then(c => c.addAll(PRE.map(u => new Request(u, {{ cache: 'reload' }})))).then(() => self.skipWaiting())); }});
@@ -121,4 +121,5 @@ open(OUT + '/CNAME', 'w').write('kondiedzo.hu\n')
 open(OUT + '/.nojekyll', 'w').write('')
 os.makedirs(OUT + '/.well-known', exist_ok=True)
 if os.path.exists(R + '/web/assetlinks.json'): shutil.copy(R + '/web/assetlinks.json', OUT + '/.well-known/assetlinks.json')
+subprocess.run(['python3', R + '/web/seo_pages.py', OUT], check=True)  # aloldalak, sitemap, robots, llms.txt, SEO-fejléc
 print('kész', V, sum(os.path.getsize(os.path.join(a, f)) for a, _, fs in os.walk(OUT) for f in fs) // 1024, 'KB')
