@@ -1,0 +1,44 @@
+# Kondiedző
+
+> Magyar nyelvű edzéstervező webalkalmazás (kondiedzo.hu). A felhasználó bejelöli, mely izmait szeretné edzeni, megadja a célját (izomépítés, fogyás, erő, formában maradás), az edzés hosszát és heti gyakoriságát, és a Kondiedző az adott terem gépeiből összeállítja a gyakorlatokat sorozat-, ismétlés- és pihenőidővel, képpel. Telefonra telepíthető (Android, iPhone), belépés nélkül is működik.
+
+Üzemeltető: Országos Rendezvényiroda Zrt., Budaörs (info@ori.hu). Az ajánlások általános edzési javaslatok, nem orvosi tanácsok.
+
+## Fő oldalak
+- [Edzéstervező alkalmazás](https://kondiedzo.hu/#edzes): izomcsoport-választás, napi és heti terv, pipálás, összefoglaló az edzőnek
+- [Gyakorlatok gépenként](https://kondiedzo.hu/gyakorlatok/): 68 gyakorlat leírással
+- [Izomcsoportok](https://kondiedzo.hu/izomcsoport/): melyik izmot melyik géppel
+- [Cikkek](https://kondiedzo.hu/cikkek/)
+- [Adatkezelés](https://kondiedzo.hu/adatvedelem.html)
+
+## Ajánlott adagolás cél szerint
+- Izomépítéshez: 3 sorozat × 8–12 ismétlés, 90 mp pihenő
+- Fogyáshoz: 3 sorozat × 12–15 ismétlés, 45 mp pihenő
+- Erőfejlesztéshez: 4 sorozat × 4–6 ismétlés, 2–3 perc pihenő
+- Formában maradáshoz: 2 sorozat × 10–12 ismétlés, 60 mp pihenő
+
+## Izomcsoportok
+- [Mell](https://kondiedzo.hu/izomcsoport/mell.html)
+- [Váll](https://kondiedzo.hu/izomcsoport/vall.html)
+- [Csuklyásizom](https://kondiedzo.hu/izomcsoport/csuklyasizom.html)
+- [Nyak](https://kondiedzo.hu/izomcsoport/nyak.html)
+- [Hát](https://kondiedzo.hu/izomcsoport/hat.html)
+- [Bicepsz](https://kondiedzo.hu/izomcsoport/bicepsz.html)
+- [Tricepsz](https://kondiedzo.hu/izomcsoport/tricepsz.html)
+- [Alkar](https://kondiedzo.hu/izomcsoport/alkar.html)
+- [Egyenes hasizom](https://kondiedzo.hu/izomcsoport/egyenes-hasizom.html)
+- [Ferde hasizom](https://kondiedzo.hu/izomcsoport/ferde-hasizom.html)
+- [Alsó has](https://kondiedzo.hu/izomcsoport/also-has.html)
+- [Derék](https://kondiedzo.hu/izomcsoport/derek.html)
+- [Farizom](https://kondiedzo.hu/izomcsoport/farizom.html)
+- [Elülső comb](https://kondiedzo.hu/izomcsoport/elulso-comb.html)
+- [Hátsó comb](https://kondiedzo.hu/izomcsoport/hatso-comb.html)
+- [Belső comb](https://kondiedzo.hu/izomcsoport/belso-comb.html)
+- [Külső comb, csípő](https://kondiedzo.hu/izomcsoport/kulso-comb-csipo.html)
+- [Vádli](https://kondiedzo.hu/izomcsoport/vadli.html)
+
+## Cikkek
+- [A hasgéptől nem megy le a has](https://kondiedzo.hu/cikkek/a-hasgeptol-nem-megy-le-a-has.html): Rossz hír és jó hír egyszerre.
+- [Mennyi fehérje kell valójában?](https://kondiedzo.hu/cikkek/mennyi-feherje-kell-valojaban.html): Kevesebb, mint a dobozon áll. Több, mint amit most eszel.
+- [Az első négy hét: ne a súlyt hajszold](https://kondiedzo.hu/cikkek/az-elso-negy-het-ne-a-sulyt-hajszold.html): A kezdők leggyakoribb hibája nem a lustaság.
+- [Miért áll meg a mérleg a harmadik héten?](https://kondiedzo.hu/cikkek/miert-all-meg-a-merleg-a-harmadik-heten.html): Nem rontottál el semmit.

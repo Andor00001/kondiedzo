@@ -235,5 +235,9 @@ b = b.replace(_k, _k + _ins)
 _h3 = '<h3 style="margin:0;font-family:\'Archivo\',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:clamp(28px,2.8vw,40px);line-height:0.98">{{x.n}}</h3>'
 assert b.count(_h3) == 1, b.count(_h3)
 b = b.replace(_h3, _h3 + '<sc-if value="{{x.hasMap}}" hint-placeholder-val="{{true}}"><p style="margin:0;display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.4"><span aria-hidden="true" style="flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:#D62828"></span><span><strong>Pirossal jelölve: {{x.mapTxt}}</strong> – ez dolgozik a legjobban. <span style="color:#5F5850">{{x.mapSec}}</span></span></p></sc-if>')
+# 2026-12-19: a „Lezárom így” csak kész gyakorlat után látszik
+_lz = '<button type="button" onClick="{{finish}}" style="min-height:44px;background:transparent;border:0;padding:0;font:inherit;font-size:15px;text-decoration:underline;color:#ECE7DE;cursor:pointer">Lezárom így</button>'
+if b.count(_lz) == 1 and '{{canLeft}}' not in b:
+    b = b.replace(_lz, '<sc-if value="{{canLeft}}" hint-placeholder-val="{{true}}">' + _lz + '</sc-if>')
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))

@@ -411,6 +411,12 @@ rep("alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,",
         const side = pr.length ? pr[0][4] : (se.length ? se[0][4] : 'f'), mn = k => (D.muscles.find(m => m[0] === k) || [0, k])[1];
         const dots = pr.filter(q => q[4] === side).map(q => ({ x: q[1] + '%', y: q[2] + '%', sz: '14px', op: '1' })).concat(se.filter(q => q[4] === side).map(q => ({ x: q[1] + '%', y: q[2] + '%', sz: '9px', op: '0.75' })));
         return { hasMap: !!x.pri && pr.length > 0, mapPic: D.maps[s.sex][side], mapDots: dots, mapTxt: x.pri ? mn(x.pri) : '', mapSec: (x.sec || []).length ? 'Segít: ' + x.sec.map(mn).join(', ') : '' }; })(),""")
+# 2026-12-19: üres edzés (egy kész gyakorlat sincs) ne számítson lezárt edzésnek
+_old = "showLeft: !allDone && !doneToday, leftTxt: 'Még ' + (nAll - nDone) + ' gyakorlat van hátra.', finish: () => this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: rec() }) }),"
+if _old in s:
+    s = s.replace(_old, "showLeft: !allDone && !doneToday, canLeft: todayRaw.some(x => !x.isWB && didIt(x)), leftTxt: todayRaw.some(x => !x.isWB && didIt(x)) ? 'Még ' + (nAll - nDone) + ' gyakorlat van hátra.' : 'Még egy gyakorlat sincs kész. Ha megvan az első, le tudod zárni a napot.', finish: () => { if (!todayRaw.some(x => !x.isWB && didIt(x))) return; this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: rec() }) }); },")
+else:
+    print('FIGYELEM: a lezárás-javítás helye nem található')
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

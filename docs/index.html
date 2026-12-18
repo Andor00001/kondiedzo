@@ -38,9 +38,26 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 </style>
 
 <style>#app:empty::before{content:"Betöltés…";display:block;padding:40px;font-family:sans-serif}</style>
+<!--SEO:HEAD-->
+<link rel="canonical" href="https://kondiedzo.hu/">
+<meta property="og:type" content="website"><meta property="og:locale" content="hu_HU"><meta property="og:site_name" content="Kondiedző">
+<meta property="og:title" content="Kondiedző – edzésterv a terem gépeiből"><meta property="og:description" content="Jelöld be, mit edzenél, és megkapod a gyakorlatokat a terem gépeivel: hányszor, mennyi pihenővel, képpel.">
+<meta property="og:url" content="https://kondiedzo.hu/"><meta property="og:image" content="https://kondiedzo.hu/img/hero.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "@id": "https://kondiedzo.hu/#app", "name": "Kondiedző", "url": "https://kondiedzo.hu/", "inLanguage": "hu", "applicationCategory": "HealthApplication", "operatingSystem": "Android, iOS, böngésző", "description": "Edzéstervező alkalmazás: izomcsoport, cél és edzésidő alapján összeállítja a gyakorlatokat a konditerem gépeiből, sorozat-, ismétlés- és pihenőidővel.", "publisher": {"@type": "Organization", "name": "Országos Rendezvényiroda Zrt.", "email": "info@ori.hu", "address": {"@type": "PostalAddress", "addressLocality": "Budaörs", "addressCountry": "HU"}}}, {"@type": "WebSite", "@id": "https://kondiedzo.hu/#site", "name": "Kondiedző", "url": "https://kondiedzo.hu/", "inLanguage": "hu", "publisher": {"@type": "Organization", "name": "Országos Rendezvényiroda Zrt.", "email": "info@ori.hu", "address": {"@type": "PostalAddress", "addressLocality": "Budaörs", "addressCountry": "HU"}}}]}</script>
+<style>@media (min-width:761px) and (max-width:1500px){nav[aria-label="Fő"] button{padding:0 9px!important;letter-spacing:.04em!important}}
+@media (max-width:600px){#kd-inst-btn{min-height:44px!important;padding:0 14px!important;font-size:12px!important}}
+.kd-seo{background:#0E0D0C;color:#CFC8BD;font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 24px 96px}.kd-seo>div{max-width:1320px;margin:0 auto}.kd-seo a{color:#ECE7DE}.kd-seo p{margin:0 0 10px;max-width:80ch}.kd-seo nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px}.kd-seo nav a{font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:13px}</style>
+<!--/SEO:HEAD-->
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div style="padding:40px 24px;font-family:sans-serif;max-width:720px"><h1 style="margin:0 0 12px">Kondiedző – edzésterv a terem gépeiből</h1><p>Betöltés…</p></div></div>
+<!--SEO:FOOT-->
+<section class="kd-seo" aria-label="Tudnivalók"><div>
+<nav aria-label="Tudástár"><a href="/gyakorlatok/">Gyakorlatok gépenként</a><a href="/izomcsoport/">Izomcsoportok</a><a href="/cikkek/">Cikkek</a><a href="/adatvedelem.html">Adatkezelés</a></nav>
+<p>A Kondiedző edzéstervet készít a konditerem gépeiből: jelöld be, mit edzenél, válaszd ki a célodat és az időt, és megkapod a gyakorlatokat sorozat-, ismétlés- és pihenőidővel, képpel. Belépés nélkül is működik, telefonra is telepíthető.</p>
+</div></section>
+<!--/SEO:FOOT-->
 <template id="tpl">
 <div style="min-height:100vh;display:flex;flex-direction:column;background:#F3EFE8;color:#151311;font-family:'Archivo',sans-serif"><header style="background-color:#0E0D0C;background-image:linear-gradient(90deg,rgba(14,13,12,0.78) 0%,rgba(14,13,12,0.45) 55%,rgba(14,13,12,0.2) 100%),url(img/hero.jpg?v=25cd2ea9);background-size:cover;background-position:center 35%;color:#ECE7DE;position:relative;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,0.5)"><div style="max-width:1320px;margin:0 auto;padding-left:24px;padding-right:24px;padding-top:8px;padding-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px">
 <div style="position:relative"><button type="button" onClick="{{togGym}}" aria-expanded="{{gymExp}}" style="min-height:48px;padding:0;background:transparent;border:0;color:#FFFFFF;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-align:left"><span style="font-family:'Archivo Narrow',sans-serif;font-stretch:100%;font-size:14px;font-weight:600;letter-spacing:0.14em;color:#D8D2C8">{{placeLab}}</span>{{gymName}}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
@@ -184,7 +201,7 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 </div></div>
 <div style="margin-top:36px;padding-top:28px;border-top:1px solid #4A443E">
 <sc-if value="{{showFinish}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{finish}}" style="min-height:52px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;background:#C4532D;color:#FFFFFF;border:0">Lezárom az edzést</button></sc-if>
-<sc-if value="{{showLeft}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center"><p style="margin:0;font-size:18px;font-weight:700">{{leftTxt}}</p><button type="button" onClick="{{finish}}" style="min-height:44px;background:transparent;border:0;padding:0;font:inherit;font-size:15px;text-decoration:underline;color:#ECE7DE;cursor:pointer">Lezárom így</button></div></sc-if>
+<sc-if value="{{showLeft}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center"><p style="margin:0;font-size:18px;font-weight:700">{{leftTxt}}</p><sc-if value="{{canLeft}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{finish}}" style="min-height:44px;background:transparent;border:0;padding:0;font:inherit;font-size:15px;text-decoration:underline;color:#ECE7DE;cursor:pointer">Lezárom így</button></sc-if></div></sc-if>
 <sc-if value="{{isFinished}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center"><p style="margin:0;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:32px">Lezárva.</p><button type="button" onClick="{{goNaptar}}" style="min-height:52px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;background:transparent;color:#ECE7DE;border:2px solid #ECE7DE">Naptár</button><button type="button" onClick="{{goOsszef}}" style="min-height:52px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;background:#ECE7DE;color:#151311;border:2px solid #ECE7DE">Napi összefoglaló</button></div></sc-if>
 </div>
 </section>
@@ -515,13 +532,13 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 </script>
 
 <noscript>A Kondiedző működéséhez engedélyezd a JavaScriptet.</noscript>
-<script src="data.js?v=0c7e4af0"></script>
+<script src="data.js?v=0acf9a75"></script>
 <script src="supabase.js?v=2"></script>
-<script src="config.js?v=0c7e4af0"></script>
-<script src="backend.js?v=0c7e4af0"></script>
-<script src="timer.js?v=0c7e4af0"></script>
-<script src="coach.js?v=0c7e4af0"></script>
-<script src="runtime.js?v=0c7e4af0"></script>
-<script src="logic.js?v=0c7e4af0"></script>
+<script src="config.js?v=0acf9a75"></script>
+<script src="backend.js?v=0acf9a75"></script>
+<script src="timer.js?v=0acf9a75"></script>
+<script src="coach.js?v=0acf9a75"></script>
+<script src="runtime.js?v=0acf9a75"></script>
+<script src="logic.js?v=0acf9a75"></script>
 </body>
 </html>
