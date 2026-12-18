@@ -146,17 +146,51 @@ rep("gyms, tools, toolCount: gym.eq.length + ' gép és eszköz',", "gyms, tools
 rep("    const view = (x, i) => {\n", """    const restSec = t => { const m = /(\\d+)(?:–(\\d+))?\\s*(mp|perc)/.exec(t || ''); if (!m) return 60; const v = m[2] ? (+m[1] + +m[2]) / 2 : +m[1]; return Math.round(m[3] === 'perc' ? v * 60 : v); };
     const setsOf = (dn, x) => dn['s:' + x.id] || (dn[x.id] ? dose.setsN : 0);
     const nextEx = x => { const l = listFor(TD), i = l.findIndex(y => y.id === x.id), dn = this.state.done, r = i < 0 ? null : l.slice(i + 1).find(y => !dn[y.id]); return r ? r.n : ''; };
-    const tickSet = (x, k) => () => { const dn = Object.assign({}, this.state.done), cur = setsOf(dn, x), n = k <= cur ? k - 1 : k;
+    const WSTEP = { mellgep: [5, 20], pillango: [5, 15], lehuzo: [5, 25], evezo: [5, 25], vallgep: [5, 15], labtolo: [10, 60], labnyujto: [5, 20], labhajlito: [5, 15], csipotolo: [5, 30], hasgep: [5, 15], vadligep: [5, 25], kabel: [2.5, 10], sulyzo: [2, 6], kettlebell: [4, 8] };
+    const topOf = r => { const m = /^(\\d+)(?:–(\\d+))?(\\s*mp)?/.exec(r || ''); return !m || m[3] ? 0 : +(m[2] || m[1]); };
+    const TK = dKey(TD), wlog = s.wlog || {};
+    const lastOf = x => { const h = (wlog[x.id] || []).filter(e => e.d !== TK); return h.length ? h[h.length - 1] : null; };
+    const draftOf = (st, x) => { const dn = st.done['w:' + x.id] || [], wd = (st.wd || {})[x.id], L = lastOf(x), W = WSTEP[x.eq], top = topOf(repsOf(x));
+      if (wd) return wd; if (dn.length) return dn[dn.length - 1]; if (L && L.s && L.s.length) { const z = L.s[L.s.length - 1]; return { w: z.w, r: top || z.r }; } return { w: W ? W[1] : 0, r: top }; };
+    const fmtW = w => (Math.round(w * 10) / 10 + '').replace('.', ',') + ' kg';
+    const sugOf = x => { const W = WSTEP[x.eq], top = topOf(repsOf(x)); if (!W || !top) return null;
+      const h = (wlog[x.id] || []).filter(e => e.d !== TK).slice(-2); if (h.length < 2) return null;
+      const wOf = e => Math.min.apply(null, e.s.map(z => z.w)), ok = e => e.s.length >= dose.setsN && e.s.every(z => z.r >= top);
+      if (!h.every(ok) || wOf(h[0]) !== wOf(h[1])) return null;
+      const w = wOf(h[1]), key = TK + '|' + w; return { w, nw: w + W[0], key, top }; };
+    const stepD = (x, f, dv) => () => { const st = this.state, d = Object.assign({}, draftOf(st, x)), W = WSTEP[x.eq];
+      if (f === 'w') d.w = Math.max(0, Math.round((d.w + dv * (W ? W[0] : 1)) * 10) / 10); else d.r = Math.max(1, Math.min(99, d.r + dv));
+      this.setState({ wd: Object.assign({}, st.wd, { [x.id]: d }) }); };
+    const tickSet = (x, k) => () => { const st = this.state, dn = Object.assign({}, st.done), cur = setsOf(dn, x), n = k <= cur ? k - 1 : k, top = topOf(repsOf(x)), W = WSTEP[x.eq];
+      let rows = (dn['w:' + x.id] || []).slice(0, n);
+      if (top && n > cur) { const dr = draftOf(st, x); while (rows.length < n) rows.push({ w: W ? dr.w : 0, r: dr.r }); }
       if (n > 0) dn['s:' + x.id] = n; else delete dn['s:' + x.id];
       if (n >= dose.setsN) dn[x.id] = true; else delete dn[x.id];
-      this.setState({ done: dn });
+      const o = { done: dn };
+      if (top) { if (rows.length) dn['w:' + x.id] = rows; else delete dn['w:' + x.id];
+        const wl = Object.assign({}, st.wlog), h = (wl[x.id] || []).filter(e => e.d !== TK);
+        if (rows.length) h.push({ d: TK, s: rows, n: dose.setsN, top }); wl[x.id] = h.slice(-30); o.wlog = wl; }
+      this.setState(o);
       const T = window.KDTimer; if (!T) return;
       if (n > cur) { const last = n >= dose.setsN, nx = last ? nextEx(x) : ''; if (!last) T.start(restSec(dose.rest), x.n + ' · jön a ' + (n + 1) + '. sorozat'); else if (nx) T.start(restSec(dose.rest), 'jön: ' + nx); else T.stop(); } else T.stop(); };
+    const wPanel = x => { const top = topOf(repsOf(x)); if (x.time || !top) return null;
+      const W = WSTEP[x.eq], d = draftOf(s, x), L = lastOf(x), sg = sugOf(x), dn = s.done['w:' + x.id] || [];
+      const no = (s.sugNo || {})[x.id] === (sg && sg.key), acc = (s.sugOk || {})[x.id] === (sg && sg.key), showSug = !!sg && !no && !acc && !dn.length;
+      const mmL = e => { const m = /^(\\d+)-(\\d+)-(\\d+)$/.exec(e.d); return m ? MNS[+m[2] - 1].slice(0, 3) + '. ' + m[3] + '.' : ''; };
+      return { isW: !!W, wTxt: W ? fmtW(d.w) : '', rTxt: String(d.r), wMinus: stepD(x, 'w', -1), wPlus: stepD(x, 'w', 1), rMinus: stepD(x, 'r', -1), rPlus: stepD(x, 'r', 1),
+        stepTxt: W ? '±' + fmtW(W[0]) : '',
+        last: L ? 'Előző alkalom (' + mmL(L) + '): ' + L.s.map(z => (W ? (z.w + '').replace('.', ',') + ' kg × ' : '') + z.r).join(', ') : (W ? 'Első alkalom: állítsd be a súlyt, amivel ' + top + ' ismétlés még jó formában megy.' : ''),
+        today: dn.length ? 'Ma: ' + dn.map(z => (W ? (z.w + '').replace('.', ',') + ' kg × ' : '') + z.r).join(', ') : '',
+        showSug, sugTxt: sg ? 'Az utóbbi két edzésen minden sorozat megvolt ' + sg.top + ' ismétléssel ' + fmtW(sg.w) + '-mal. Ma próbáld ' + fmtW(sg.nw) + '-mal.' : '',
+        sugYes: () => { const st = this.state; this.setState({ wd: Object.assign({}, st.wd, { [x.id]: { w: sg.nw, r: Math.max(1, (topOf(repsOf(x)) || 10) - 2) } }), sugOk: Object.assign({}, st.sugOk, { [x.id]: sg.key }) }); },
+        sugNoF: () => { const st = this.state; this.setState({ sugNo: Object.assign({}, st.sugNo, { [x.id]: sg.key }) }); },
+        sugNoTxt: sg ? 'Maradok ' + fmtW(sg.w) + '-nál' : '', accTxt: acc && sg ? 'Mai cél: ' + fmtW(sg.nw) + '. Ha a forma romlik, menj vissza ' + fmtW(sg.w) + '-ra.' : '', hasAcc: acc && !!sg };
+    };
     const setRow = x => { const c = setsOf(s.done, x); return Array.from({ length: dose.setsN }, (_, i) => { const on = i < c; return { t: String(i + 1), pick: tickSet(x, i + 1), pressed: on ? 'true' : 'false', bg: on ? INK : 'transparent', fg: on ? CREAM : INK, lab: (i + 1) + '. sorozat' + (on ? ', kész' : '') }; }); };
     const togDone = x => () => { const dn = Object.assign({}, this.state.done); if (dn[x.id]) { delete dn[x.id]; delete dn['s:' + x.id]; } else { dn[x.id] = true; dn['s:' + x.id] = dose.setsN; } this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); };
     const view = (x, i) => {
 """)
-rep("pick: togIn('done', x.id), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész',", "pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', hasSets: !x.time, setRow: x.time ? [] : setRow(x), setHint: x.time ? '' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').',")
+rep("pick: togIn('done', x.id), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész',", "pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', hasSets: !x.time, setRow: x.time ? [] : setRow(x), wp: wPanel(x) || {}, hasWp: !!wPanel(x), setHint: x.time ? '' : (wPanel(x) ? 'Állítsd be, mennyit csináltál, és koppints a sorozat számára. Utána indul a pihenő (' + dose.rest + ').' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').'),")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

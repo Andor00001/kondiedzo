@@ -2,7 +2,7 @@
 (function () {
   var CFG = window.__KB_CFG || null, sb = null, uid = '', pushT = null, lastPush = '', busyPh = false;
   var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google && CFG.googleClient), requireLogin: !!(CFG && CFG.requireLogin) };
-  var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log'];
+  var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log', 'wlog', 'sugNo', 'sugOk'];
   function app() { return window.__kd; }
   function set(o) { var a = app(); if (a) a.setState(o); }
   function hu(e) {
@@ -103,6 +103,8 @@
       var d = r.data.data || {}, s = a.state, o = {};
       ['sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'name', 'note'].forEach(function (k) { if (d[k] != null) o[k] = d[k]; });
       o.log = Object.assign({}, d.log || {}, s.log || {});
+      var wl = {}; [d.wlog || {}, s.wlog || {}].forEach(function (src) { Object.keys(src).forEach(function (id) { var m = {}; (wl[id] || []).concat(src[id] || []).forEach(function (e) { if (e && e.d) m[e.d] = e; }); wl[id] = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { var p = function (x) { var q = x.d.split('-'); return +q[0] * 10000 + +q[1] * 100 + +q[2]; }; return p(a) - p(b); }).slice(-30); }); });
+      o.wlog = wl; o.sugNo = Object.assign({}, d.sugNo || {}, s.sugNo || {}); o.sugOk = Object.assign({}, d.sugOk || {}, s.sugOk || {});
       var ids = {}; o.places = (d.places || []).concat(s.places || []).filter(function (p) { if (!p || ids[p.id]) return false; ids[p.id] = 1; return true; });
       o.ph = Object.assign({}, d.ph || {}, s.ph || {});
       if (d.gym && !s.gymTouched) o.gym = d.gym;
