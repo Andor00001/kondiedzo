@@ -1,7 +1,7 @@
 /* Kondiedző – kis sablon-futtató: a tervező vászon x-dc sablonját rajzolja ki böngészőben */
 (function () {
   var root, tpl, comp, queued = false, lastScreen = null;
-  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched', 'wlog', 'wd', 'sugNo', 'sugOk'];
+  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched', 'wlog', 'wd', 'sugNo', 'sugOk', 'remDays', 'remHour'];
   var KEY = 'kondiedzo.v1', KEYPH = 'kondiedzo.ph', lastPh = '';
   var SCREENS = ['edzes', 'naptar', 'osszefoglalo', 'meres', 'etkezes', 'cikkek', 'gepek', 'utmutato'];
   function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }

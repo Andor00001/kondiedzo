@@ -109,6 +109,10 @@ self.addEventListener('fetch', e => {{
   if (e.request.mode === 'navigate') {{ e.respondWith(fetch(e.request).catch(() => caches.match('index.html'))); return; }}
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {{ const cp = res.clone(); if (res.ok && new URL(e.request.url).origin === location.origin) caches.open(C).then(c => c.put(e.request, cp)); return res; }})));
 }});
+self.addEventListener('push', e => {{ let d = {{}}; try {{ d = e.data ? e.data.json() : {{}}; }} catch (x) {{ d = {{ body: e.data ? e.data.text() : '' }}; }}
+  e.waitUntil(self.registration.showNotification(d.title || 'Kondiedző', {{ body: d.body || 'Ma edzésnap van.', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', lang: 'hu', tag: 'kondiedzo-nap', data: {{ url: d.url || '/#edzes' }} }})); }});
+self.addEventListener('notificationclick', e => {{ e.notification.close(); const u = new URL((e.notification.data && e.notification.data.url) || '/#edzes', self.location.origin).href;
+  e.waitUntil(self.clients.matchAll({{ type: 'window', includeUncontrolled: true }}).then(cs => {{ for (const c of cs) {{ if (c.url.indexOf(self.location.origin) === 0 && 'focus' in c) {{ c.navigate(u); return c.focus(); }} }} return self.clients.openWindow(u); }})); }});
 '''
 open(OUT + '/sw.js', 'w').write(sw)
 shutil.copy(R + '/web/adatvedelem.html', OUT + '/adatvedelem.html')

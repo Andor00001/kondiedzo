@@ -101,6 +101,27 @@ class Component extends DCLogic {
       this.setState(o);
       const T = window.KDTimer; if (!T) return;
       if (n > cur) { const last = n >= dose.setsN, nx = last ? nextEx(x) : ''; if (!last) T.start(restSec(dose.rest), x.n + ' · jön a ' + (n + 1) + '. sorozat'); else if (nx) T.start(restSec(dose.rest), 'jön: ' + nx); else T.stop(); } else T.stop(); };
+    const pdK = k => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(k); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const wkOf = dt => { const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+    const keyOf = dt => dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate();
+    const LOG = s.log || {}, wkC = {}; Object.keys(LOG).forEach(k => { const d = pdK(k); if (d) { const w = keyOf(wkOf(d)); wkC[w] = (wkC[w] || 0) + 1; } });
+    const thisW = wkOf(new Date()), goalN = s.days, curN = wkC[keyOf(thisW)] || 0, totalN = Object.keys(LOG).length;
+    let streak = 0; { const w = new Date(thisW); w.setDate(w.getDate() - 7); while ((wkC[keyOf(w)] || 0) >= goalN) { streak++; w.setDate(w.getDate() - 7); } } if (curN >= goalN) streak++;
+    const DSH = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'], nowD = new Date();
+    const weekDots = DSH.map((n, i) => { const d = new Date(thisW); d.setDate(d.getDate() + i); const on = !!LOG[keyOf(d)], isT = keyOf(d) === keyOf(nowD);
+      return { n, bg: on ? '#C4532D' : 'transparent', fg: on ? '#FFFFFF' : (isT ? '#ECE7DE' : '#8E877E'), bd: on ? '#C4532D' : (isT ? '#ECE7DE' : '#4A443E'), lab: n + (on ? ': edzés megvolt' : '') }; });
+    const remDef = { 2: [2, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5] }[s.days] || [1, 3, 5];
+    const remDays = s.remDays || remDef, remHour = s.remHour || 10, rOn = !!s.remOn;
+    const remSave = (d, h) => { this.setState({ remDays: d, remHour: h }); if (this.state.remOn && KB.pushOn) KB.pushOn(d, h); };
+    const remDayChips = DSH.map((n, i) => { const on = remDays.indexOf(i + 1) >= 0; return { n, pressed: on ? 'true' : 'false', bg: on ? '#ECE7DE' : 'transparent', fg: on ? '#151311' : '#ECE7DE',
+      pick: () => { const cur = this.state.remDays || remDef, nd = on ? cur.filter(x => x !== i + 1) : cur.concat([i + 1]).sort((a, b) => a - b); remSave(nd, this.state.remHour || 10); } }; });
+    const remHourChips = [7, 10, 17, 19].map(h => { const on = remHour === h; return { n: h + ':00', pressed: on ? 'true' : 'false', bg: on ? '#ECE7DE' : 'transparent', fg: on ? '#151311' : '#ECE7DE', pick: () => remSave(this.state.remDays || remDef, h) }; });
+    const streakVals = { stBig: streak > 0 ? String(streak) : '0', stUnit: 'hét', stTxt: streak > 0 ? (streak === 1 ? 'Megvan a heti cél.' : streak + ' hete sorozatban megvan a heti cél.') : 'Ha ezen a héten megvan a ' + goalN + ' edzés, itt indul a sorozatod.',
+      weekTxt: curN >= goalN ? 'Ezen a héten: ' + curN + ' / ' + goalN + ', a heti cél megvan.' : 'Ezen a héten: ' + curN + ' / ' + goalN + ' edzés.', weekDots, totalTxt: totalN ? 'Eddig összesen ' + totalN + ' edzés.' : '',
+      remOpen: !!s.remOpen, remOpenTog: () => this.setState({ remOpen: !this.state.remOpen, remMsg: '' }), remOpenBtn: rOn ? 'Emlékeztető: be' : 'Emlékeztető', remExp: s.remOpen ? 'true' : 'false',
+      remDayChips, remHourChips, remOnNow: rOn, remOffNow: !rOn, remCanTry: isIn, remNeedLogin: !isIn,
+      remTurnOn: () => KB.pushOn && KB.pushOn(this.state.remDays || remDef, this.state.remHour || 10), remTurnOff: () => KB.pushOffNow && KB.pushOffNow(),
+      remMsg: s.remBusy ? 'Egy pillanat…' : (s.remMsg || ''), hasRemMsg: !!s.remBusy || !!s.remMsg };
     const wPanel = x => { const top = topOf(repsOf(x)); if (x.time || !top) return null;
       const W = WSTEP[x.eq], d = draftOf(s, x), L = lastOf(x), sg = sugOf(x), dn = s.done['w:' + x.id] || [];
       const no = (s.sugNo || {})[x.id] === (sg && sg.key), acc = (s.sugOk || {})[x.id] === (sg && sg.key), showSug = !!sg && !no && !acc && !dn.length;
@@ -333,7 +354,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),

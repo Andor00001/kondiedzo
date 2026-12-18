@@ -191,6 +191,30 @@ rep("    const view = (x, i) => {\n", """    const restSec = t => { const m = /(
     const view = (x, i) => {
 """)
 rep("pick: togIn('done', x.id), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész',", "pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', hasSets: !x.time, setRow: x.time ? [] : setRow(x), wp: wPanel(x) || {}, hasWp: !!wPanel(x), setHint: x.time ? '' : (wPanel(x) ? 'Állítsd be, mennyit csináltál, és koppints a sorozat számára. Utána indul a pihenő (' + dose.rest + ').' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').'),")
+# 2026-12-18: heti cél, sorozat, emlékeztető
+rep("    const wPanel = x => {", """    const pdK = k => { const m = /^(\\d+)-(\\d+)-(\\d+)$/.exec(k); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+    const wkOf = dt => { const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+    const keyOf = dt => dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate();
+    const LOG = s.log || {}, wkC = {}; Object.keys(LOG).forEach(k => { const d = pdK(k); if (d) { const w = keyOf(wkOf(d)); wkC[w] = (wkC[w] || 0) + 1; } });
+    const thisW = wkOf(new Date()), goalN = s.days, curN = wkC[keyOf(thisW)] || 0, totalN = Object.keys(LOG).length;
+    let streak = 0; { const w = new Date(thisW); w.setDate(w.getDate() - 7); while ((wkC[keyOf(w)] || 0) >= goalN) { streak++; w.setDate(w.getDate() - 7); } } if (curN >= goalN) streak++;
+    const DSH = ['H', 'K', 'Sze', 'Cs', 'P', 'Szo', 'V'], nowD = new Date();
+    const weekDots = DSH.map((n, i) => { const d = new Date(thisW); d.setDate(d.getDate() + i); const on = !!LOG[keyOf(d)], isT = keyOf(d) === keyOf(nowD);
+      return { n, bg: on ? '#C4532D' : 'transparent', fg: on ? '#FFFFFF' : (isT ? '#ECE7DE' : '#8E877E'), bd: on ? '#C4532D' : (isT ? '#ECE7DE' : '#4A443E'), lab: n + (on ? ': edzés megvolt' : '') }; });
+    const remDef = { 2: [2, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5] }[s.days] || [1, 3, 5];
+    const remDays = s.remDays || remDef, remHour = s.remHour || 10, rOn = !!s.remOn;
+    const remSave = (d, h) => { this.setState({ remDays: d, remHour: h }); if (this.state.remOn && KB.pushOn) KB.pushOn(d, h); };
+    const remDayChips = DSH.map((n, i) => { const on = remDays.indexOf(i + 1) >= 0; return { n, pressed: on ? 'true' : 'false', bg: on ? '#ECE7DE' : 'transparent', fg: on ? '#151311' : '#ECE7DE',
+      pick: () => { const cur = this.state.remDays || remDef, nd = on ? cur.filter(x => x !== i + 1) : cur.concat([i + 1]).sort((a, b) => a - b); remSave(nd, this.state.remHour || 10); } }; });
+    const remHourChips = [7, 10, 17, 19].map(h => { const on = remHour === h; return { n: h + ':00', pressed: on ? 'true' : 'false', bg: on ? '#ECE7DE' : 'transparent', fg: on ? '#151311' : '#ECE7DE', pick: () => remSave(this.state.remDays || remDef, h) }; });
+    const streakVals = { stBig: streak > 0 ? String(streak) : '0', stUnit: 'hét', stTxt: streak > 0 ? (streak === 1 ? 'Megvan a heti cél.' : streak + ' hete sorozatban megvan a heti cél.') : 'Ha ezen a héten megvan a ' + goalN + ' edzés, itt indul a sorozatod.',
+      weekTxt: curN >= goalN ? 'Ezen a héten: ' + curN + ' / ' + goalN + ', a heti cél megvan.' : 'Ezen a héten: ' + curN + ' / ' + goalN + ' edzés.', weekDots, totalTxt: totalN ? 'Eddig összesen ' + totalN + ' edzés.' : '',
+      remOpen: !!s.remOpen, remOpenTog: () => this.setState({ remOpen: !this.state.remOpen, remMsg: '' }), remOpenBtn: rOn ? 'Emlékeztető: be' : 'Emlékeztető', remExp: s.remOpen ? 'true' : 'false',
+      remDayChips, remHourChips, remOnNow: rOn, remOffNow: !rOn, remCanTry: isIn, remNeedLogin: !isIn,
+      remTurnOn: () => KB.pushOn && KB.pushOn(this.state.remDays || remDef, this.state.remHour || 10), remTurnOff: () => KB.pushOffNow && KB.pushOffNow(),
+      remMsg: s.remBusy ? 'Egy pillanat…' : (s.remMsg || ''), hasRemMsg: !!s.remBusy || !!s.remMsg };
+    const wPanel = x => {""")
+rep("logged: isIn, notLogged: !isIn,", "logged: isIn, notLogged: !isIn, ...streakVals,")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

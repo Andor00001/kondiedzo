@@ -113,6 +113,44 @@
     });
   }
 
+  /* ---- edzésnapi emlékeztető ---- */
+  function b64u(t) { var p = '='.repeat((4 - t.length % 4) % 4), b = atob((t + p).replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  KB.pushOk = function () { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; };
+  KB.pushState = function () {
+    if (!uid || !KB.pushOk()) return;
+    navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) { set({ remOn: false }); return; }
+      sb.from('push_subs').select('days,hour,enabled').eq('endpoint', sub.endpoint).maybeSingle().then(function (r) {
+        if (r.data && r.data.enabled) set({ remOn: true, remDays: r.data.days, remHour: r.data.hour }); else set({ remOn: false });
+      });
+    }).catch(function () {});
+  };
+  KB.pushOn = function (days, hour) {
+    if (!uid) { set({ remMsg: 'Lépj be, és a fiókodhoz kötjük az emlékeztetőt.' }); return; }
+    if (!KB.pushOk()) { set({ remMsg: 'Ez a böngésző nem tud értesítést küldeni. iPhone-on előbb tedd ki az appot a kezdőképernyőre (Megosztás → Főképernyőhöz adás).' }); return; }
+    if (!days || !days.length) { set({ remMsg: 'Jelölj ki legalább egy napot.' }); return; }
+    set({ remBusy: true, remMsg: '' });
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { set({ remBusy: false, remMsg: 'Az értesítést a böngészőben kell engedélyezni. A címsor melletti lakat ikonnál bekapcsolhatod.' }); return; }
+      return fetch(CFG.url + '/functions/v1/push-reminders', { headers: { apikey: CFG.key } }).then(function (r) { return r.json(); }).then(function (j) {
+        return navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription().then(function (s0) { return s0 || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(j.key) }); }); });
+      }).then(function (sub) {
+        var k = sub.toJSON();
+        return sb.from('push_subs').upsert({ user_id: uid, endpoint: sub.endpoint, p256dh: k.keys.p256dh, auth: k.keys.auth, days: days, hour: hour, enabled: true }, { onConflict: 'endpoint' });
+      }).then(function (r) {
+        if (r && r.error) throw r.error;
+        set({ remBusy: false, remOn: true, remMsg: 'Bekapcsolva. A kijelölt napokon ' + hour + ' óra körül jön egy rövid értesítés.' });
+      });
+    }).catch(function () { set({ remBusy: false, remMsg: 'Nem sikerült bekapcsolni. Próbáld újra.' }); });
+  };
+  KB.pushOffNow = function () {
+    set({ remBusy: true, remMsg: '' });
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return;
+      return sb.from('push_subs').delete().eq('endpoint', sub.endpoint).then(function () { return sub.unsubscribe(); });
+    }).then(function () { set({ remBusy: false, remOn: false, remMsg: 'Kikapcsolva. Bármikor visszakapcsolhatod.' }); }, function () { set({ remBusy: false, remMsg: 'Nem sikerült kikapcsolni. Próbáld újra.' }); });
+  };
+
   /* ---- termek ---- */
   function shape(g) {
     var eq = [], ph = {}; (g.gym_equipment || []).forEach(function (e) { eq.push(e.eq_type); if (e.photo_url) ph[e.eq_type] = e.photo_url; });
@@ -188,7 +226,7 @@
     uid = id; lastPush = '';
     if (!user) { set({ user: null, admin: false, mine: null, adm: null, asks: [] }); return; }
     set({ user: { id: user.id, email: user.email || '' }, authStep: '', authMsg: '', code: '' });
-    pull(); KB.loadMine(); KB.loadAsks();
+    pull(); KB.loadMine(); KB.loadAsks(); KB.pushState();
     sb.rpc('is_admin').then(function (r) { if (r.data === true) { set({ admin: true }); KB.loadAdmin(); } });
   }
   KB.start = function () {
