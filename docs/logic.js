@@ -79,7 +79,7 @@ class Component extends DCLogic {
     const TK = dKey(TD), wlog = s.wlog || {};
     const lastOf = x => { const h = (wlog[x.id] || []).filter(e => e.d !== TK); return h.length ? h[h.length - 1] : null; };
     const draftOf = (st, x) => { const dn = st.done['w:' + x.id] || [], wd = (st.wd || {})[x.id], L = lastOf(x), W = WSTEP[x.eq], top = topOf(repsOf(x));
-      if (wd) return wd; if (dn.length) return dn[dn.length - 1]; if (L && L.s && L.s.length) { const z = L.s[L.s.length - 1]; return { w: z.w, r: top || z.r }; } return { w: W ? W[1] : 0, r: top }; };
+      if (wd) return wd; if (dn.length) return dn[dn.length - 1]; if (L && L.s && L.s.length) { const z = L.s[L.s.length - 1]; return { w: z.w, r: top || z.r }; } return { w: W ? (ftStart(x) || W[1]) : 0, r: top }; };
     const fmtW = w => (Math.round(w * 10) / 10 + '').replace('.', ',') + ' kg';
     const sugOf = x => { const W = WSTEP[x.eq], top = topOf(repsOf(x)); if (!W || !top) return null;
       const h = (wlog[x.id] || []).filter(e => e.d !== TK).slice(-2); if (h.length < 2) return null;
@@ -101,6 +101,43 @@ class Component extends DCLogic {
       this.setState(o);
       const T = window.KDTimer; if (!T) return;
       if (n > cur) { const last = n >= dose.setsN, nx = last ? nextEx(x) : ''; if (!last) T.start(restSec(dose.rest), x.n + ' · jön a ' + (n + 1) + '. sorozat'); else if (nx) T.start(restSec(dose.rest), 'jön: ' + nx); else T.stop(); } else T.stop(); };
+    const FTR = { mellgep: [0.5, 'u'], pillango: [0.3, 'u'], lehuzo: [0.55, 'u'], evezo: [0.5, 'u'], vallgep: [0.3, 'u'], labtolo: [1.2, 'l'], labnyujto: [0.35, 'l'], labhajlito: [0.25, 'l'], csipotolo: [0.6, 'l'], hasgep: [0.25, 'c'], vadligep: [0.4, 'u'], kabel: [0.12, 'u'], sulyzo: [0.12, 'u'], kettlebell: [0.15, 'l'] };
+    const ft = s.ft || {}, bwDef = s.sex === 'no' ? 65 : 80;
+    const ftF = (() => { if (!ft.done) return null; const e = { uj: 0.55, fel: 0.8, tobb: 1 }[ft.exp] || 0.6, ag = s.age === '60' ? 0.8 : s.age === '45' ? 0.9 : 1;
+      const up = ([0.75, 0.9, 1.05, 1.2][ft.push] || 0.9) * ([0.9, 1, 1.1, 1.2][ft.pull] || 1), lo = [0.75, 0.9, 1.05, 1.2][ft.squat] || 0.9;
+      return { u: e * up * (s.sex === 'no' ? 0.8 : 1) * ag, l: e * lo * (s.sex === 'no' ? 0.9 : 1) * ag, c: e * ag }; })();
+    const ftStart = x => { const r = FTR[x.eq], W = WSTEP[x.eq]; if (!ftF || !r || !W) return 0; let f = ftF[r[1]]; const bw = ft.bw || bwDef;
+      if (ft.chest && r[1] === 'u') { const pred = bw * 0.5 * ftF.u; if (pred > 0) f = f * Math.min(1.6, Math.max(0.6, ft.chest / pred)); }
+      return Math.max(W[0], Math.floor(bw * r[0] * f / W[0]) * W[0]); };
+    const ftSet = o => this.setState({ ft: Object.assign({}, this.state.ft, o) });
+    const ftNext = o => () => { ftSet(o); this.setState({ ftStep: (this.state.ftStep || 0) + 1 }); };
+    const FTQ = [
+      { q: 'Mióta edzel rendszeresen?', k: 'exp', o: [['uj', 'Most kezdem'], ['fel', 'Fél–két éve'], ['tobb', 'Több mint két éve']] },
+      { q: 'Mennyi a testsúlyod?', k: 'bw', num: true },
+      { q: 'Hány fekvőtámaszt csinálsz meg egyben, jó formában?', h: 'Ha csak térdelve megy, a kisebbet válaszd.', k: 'push', o: [[0, '0–4'], [1, '5–14'], [2, '15–29'], [3, '30 vagy több']] },
+      { q: 'Hány guggolást csinálsz meg egyben, súly nélkül?', k: 'squat', o: [[0, '10 alatt'], [1, '10–24'], [2, '25–49'], [3, '50 vagy több']] },
+      { q: 'Hány húzódzkodás megy egyben?', k: 'pull', o: [[0, 'Egy sem'], [1, '1–4'], [2, '5–9'], [3, '10 vagy több']] },
+      { q: 'Tudod, mekkora súllyal nyomsz ki 10-et a mellnyomó gépen?', h: 'Ha nem tudod, nyugodtan hagyd ki. Enélkül is kapsz javaslatot.', k: 'chest', num2: true }];
+    const fStep = Math.min(s.ftStep || 0, FTQ.length), fq = FTQ[fStep] || null, fOpen = !!s.ftOpen;
+    const ftExs = D.ex.filter(x => has(x.eq) && FTR[x.eq] && WSTEP[x.eq] && !x.time).filter((x, i, a) => a.findIndex(y => y.eq === x.eq) === i).slice(0, 8);
+    const ftVals = {
+      ftIntro: !fOpen && !ft.done && !s.ftSkip, ftLine: !fOpen && (ft.done || !!s.ftSkip), ftOpen: fOpen && !!fq, ftRes: fOpen && !fq,
+      ftLineTxt: ft.done ? 'A kezdősúlyokat a szintfelmérésed alapján javasoljuk.' : 'A szintfelmérést kihagytad, ezért általános kezdősúlyokat javasolunk.',
+      ftLineBtn: ft.done ? 'Újra kitöltöm' : 'Kitöltöm',
+      ftStart: () => this.setState({ ftOpen: true, ftStep: 0, ft: Object.assign({ bw: bwDef, chestTmp: 30 }, this.state.ft, { done: false }) }),
+      ftSkipF: () => this.setState({ ftSkip: true, ftOpen: false }),
+      ftProg: fq ? (fStep + 1) + ' / ' + FTQ.length : '', ftQ: fq ? fq.q : '', ftH: fq && fq.h ? fq.h : '', hasFtH: !!(fq && fq.h),
+      ftOpts: fq && fq.o ? fq.o.map(([v, n]) => ({ n, pick: ftNext({ [fq.k]: v }), pressed: ft[fq.k] === v ? 'true' : 'false', bg: ft[fq.k] === v ? '#151311' : 'transparent', fg: ft[fq.k] === v ? '#ECE7DE' : '#151311' })) : [],
+      ftIsNum: !!(fq && fq.num), ftIsNum2: !!(fq && fq.num2), ftHasOpts: !!(fq && fq.o),
+      ftBw: (ft.bw || bwDef) + ' kg', ftBwM5: () => ftSet({ bw: Math.max(35, (this.state.ft.bw || bwDef) - 5) }), ftBwM1: () => ftSet({ bw: Math.max(35, (this.state.ft.bw || bwDef) - 1) }),
+      ftBwP1: () => ftSet({ bw: Math.min(200, (this.state.ft.bw || bwDef) + 1) }), ftBwP5: () => ftSet({ bw: Math.min(200, (this.state.ft.bw || bwDef) + 5) }), ftBwOk: ftNext({}),
+      ftCh: (ft.chestTmp || 30) + ' kg', ftChM: () => ftSet({ chestTmp: Math.max(5, (this.state.ft.chestTmp || 30) - 5) }), ftChP: () => ftSet({ chestTmp: Math.min(200, (this.state.ft.chestTmp || 30) + 5) }),
+      ftChOk: () => { ftSet({ chest: this.state.ft.chestTmp || 30, done: true }); this.setState({ ftStep: FTQ.length, ftSkip: false }); },
+      ftChNo: () => { ftSet({ chest: 0, done: true }); this.setState({ ftStep: FTQ.length, ftSkip: false }); },
+      ftBack: () => this.setState({ ftStep: Math.max(0, (this.state.ftStep || 0) - 1) }), ftCanBack: fStep > 0,
+      ftQuit: () => this.setState({ ftOpen: false, ftSkip: !this.state.ft || !this.state.ft.done ? true : this.state.ftSkip }),
+      ftList: ftExs.map(x => ({ n: x.n, eq: D.eq[x.eq].n, w: fmtW(ftStart(x)) + (x.eq === 'sulyzo' ? ' / kéz' : '') })), hasFtList: ftExs.length > 0,
+      ftClose: () => this.setState({ ftOpen: false }) };
     const pdK = k => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(k); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     const wkOf = dt => { const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
     const keyOf = dt => dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate();
@@ -128,7 +165,7 @@ class Component extends DCLogic {
       const mmL = e => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(e.d); return m ? MNS[+m[2] - 1].slice(0, 3) + '. ' + m[3] + '.' : ''; };
       return { isW: !!W, wTxt: W ? fmtW(d.w) : '', rTxt: String(d.r), wMinus: stepD(x, 'w', -1), wPlus: stepD(x, 'w', 1), rMinus: stepD(x, 'r', -1), rPlus: stepD(x, 'r', 1),
         stepTxt: W ? '±' + fmtW(W[0]) : '',
-        last: L ? 'Előző alkalom (' + mmL(L) + '): ' + L.s.map(z => (W ? (z.w + '').replace('.', ',') + ' kg × ' : '') + z.r).join(', ') : (W ? 'Első alkalom: állítsd be a súlyt, amivel ' + top + ' ismétlés még jó formában megy.' : ''),
+        last: L ? 'Előző alkalom (' + mmL(L) + '): ' + L.s.map(z => (W ? (z.w + '').replace('.', ',') + ' kg × ' : '') + z.r).join(', ') : (W ? (ftStart(x) ? 'Kezdősúly a szintfelmérésed alapján. Ha ' + top + ' ismétlés túl könnyű vagy túl nehéz, állíts rajta.' : 'Első alkalom: állítsd be a súlyt, amivel ' + top + ' ismétlés még jó formában megy.') : ''),
         today: dn.length ? 'Ma: ' + dn.map(z => (W ? (z.w + '').replace('.', ',') + ' kg × ' : '') + z.r).join(', ') : '',
         showSug, sugTxt: sg ? 'Az utóbbi két edzésen minden sorozat megvolt ' + sg.top + ' ismétléssel ' + fmtW(sg.w) + '-mal. Ma próbáld ' + fmtW(sg.nw) + '-mal.' : '',
         sugYes: () => { const st = this.state; this.setState({ wd: Object.assign({}, st.wd, { [x.id]: { w: sg.nw, r: Math.max(1, (topOf(repsOf(x)) || 10) - 2) } }), sugOk: Object.assign({}, st.sugOk, { [x.id]: sg.key }) }); },
@@ -354,7 +391,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),
