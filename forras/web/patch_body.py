@@ -209,5 +209,9 @@ _g = '<div style="display:flex;flex-wrap:wrap;gap:24px">\n<div style="flex:1 1 4
 assert b.count(_g) == 1, b.count(_g)
 b = b.replace(_g, _g.replace('gap:24px">\n', 'gap:24px">\n' + open(R + 'wstr.html').read().strip() + '\n', 1))
 b = b.replace('<svg viewBox="0 0 640 250" role="img" aria-label="Testsúly', '<svg class="kd-chart" viewBox="0 0 640 250" role="img" aria-label="Testsúly')
+# 2026-12-18: programív a Naptár tetején
+_c = 'padding-top:40px;padding-bottom:88px;display:flex;flex-direction:column;gap:32px">'
+_i = b.index(_c, b.index('Naptár · {{gymName}}')) + len(_c)
+b = b[:_i] + '\n' + open(R + 'wprog.html').read().strip() + '\n' + b[_i:]
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))

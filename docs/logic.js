@@ -38,7 +38,19 @@ class Component extends DCLogic {
     const ids = M.map(x => x[0]).filter(id => s.sel[id]);
     const old60 = s.age === '60', soft = old60 || s.body === 'telt';
     const base0 = D.dose[s.goal];
-    const base = old60 ? Object.assign({}, base0, { rest: D.restUp[base0.rest] || base0.rest, min: base0.min + 1 }) : base0;
+    const base1 = old60 ? Object.assign({}, base0, { rest: D.restUp[base0.rest] || base0.rest, min: base0.min + 1 }) : base0;
+    const PG = s.prog || {}, pgOn = !PG.off && !!PG.start;
+    const pgStart = (() => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(PG.start || ''); const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); d.setHours(0, 0, 0, 0); return d; })();
+    const pgDay0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+    const pgWeekAbs = Math.max(0, Math.floor(Math.round((pgDay0 - pgStart) / 864e5) / 7));
+    const pgWeek = pgWeekAbs % 12 + 1, pgRound = Math.floor(pgWeekAbs / 12) + 1;
+    const PH = w => w <= 4 ? ['alap', 'Alapozás', '#3B3530'] : w <= 7 ? ['nov', 'Terhelésnövelés', '#6B645C'] : w === 8 ? ['konny', 'Könnyített hét', '#E9A184'] : w <= 11 ? ['eros', 'Erősebb szakasz', '#ECE7DE'] : ['konny', 'Könnyített hét, újramérés', '#E9A184'];
+    const pgPh = PH(pgWeek);
+    const shiftR = (r, d) => { const m = /^(\d+)–(\d+)$/.exec(r || ''); if (!m) return r; const a = Math.max(3, +m[1] - d), b = Math.max(a + 2, +m[2] - d); return a + '–' + b; };
+    const base = !pgOn ? base1 : pgPh[0] === 'nov' ? Object.assign({}, base1, { setsN: base1.setsN + 1, sets: String(base1.setsN + 1), reps: shiftR(base1.reps, 2), min: Math.round(base1.min * (base1.setsN + 1) / base1.setsN) })
+      : pgPh[0] === 'eros' ? Object.assign({}, base1, { setsN: base1.setsN + 1, sets: String(base1.setsN + 1), reps: shiftR(base1.reps, 4), rest: D.restUp[base1.rest] || base1.rest, min: Math.round(base1.min * (base1.setsN + 1) / base1.setsN) + 1 })
+      : pgPh[0] === 'konny' ? Object.assign({}, base1, { setsN: Math.max(1, Math.ceil(base1.setsN / 2)), sets: String(Math.max(1, Math.ceil(base1.setsN / 2))) })
+      : base1;
     const WD = { 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5] }[s.days];
     const NOW = new Date(), TD = NOW.getDate(), YY = NOW.getFullYear(), MO = NOW.getMonth(), DIM = new Date(YY, MO + 1, 0).getDate(), OFF = (new Date(YY, MO, 1).getDay() + 6) % 7;
     const MNS = ['január','február','március','április','május','június','július','augusztus','szeptember','október','november','december'];
@@ -160,6 +172,15 @@ class Component extends DCLogic {
       strLastLY: sHist.length ? Math.max(spy(sHist[sHist.length - 1].v) - 14, 14) : 14, strFirst: sHist.length ? sDl(sHist[0].d) : '', strLast: sHist.length ? sDl(sHist[sHist.length - 1].d) : '',
       strY40: spy(40), strY65: spy(65), strY40t: spy(40) - 6, strY65t: spy(65) - 6,
       strNote: 'A pontszám a legjobb sorozataidból becsült erőt veti össze a testsúlyoddal. Tájékoztató szám, nem orvosi vagy edzői minősítés.' };
+    const pgDL = d => MNS[d.getMonth()].slice(0, 3) + '. ' + d.getDate() + '.';
+    const pgMove = dd => () => { const d = new Date(pgStart); d.setDate(d.getDate() + dd); this.setState({ prog: Object.assign({}, this.state.prog, { start: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() }) }); };
+    const pgVals = { pgOn, pgOff: !pgOn, pgTitle: pgOn ? pgWeek + '. hét a 12-ből' : 'A programív ki van kapcsolva', pgPhase: pgOn ? pgPh[1] + (pgRound > 1 ? ' · ' + pgRound + '. kör' : '') : 'Minden héten ugyanaz a terhelés.',
+      pgWeeks: Array.from({ length: 12 }, (_, i) => { const w = i + 1, p = PH(w), cur = pgOn && w === pgWeek, past = pgOn && w < pgWeek, ws = new Date(pgStart); ws.setDate(ws.getDate() + (pgRound - 1) * 84 + i * 7);
+        return { n: String(w), bg: p[2], op: past ? '0.45' : '1', bd: cur ? '#C4532D' : 'transparent', fg: p[2] === '#E9A184' || p[2] === '#ECE7DE' ? '#151311' : '#ECE7DE', lab: w + '. hét, ' + p[1] + ', ' + pgDL(ws) + (cur ? ', most' : ''), cur: cur ? 'most' : '' }; }),
+      pgDesc: pgPh[0] === 'alap' ? 'Ezeken a heteken megszokod a gépeket és a mozgást. Több ismétlés, közepes súly.' : pgPh[0] === 'nov' ? 'Eggyel több sorozat, kevesebb ismétlés. Ha minden sorozat megy, emelj súlyt.' : pgPh[0] === 'eros' ? 'A legnehezebb szakasz: több sorozat, kevesebb ismétlés, hosszabb pihenő.' : 'Fele annyi sorozat, hogy a tested utolérje magát. Ez is a fejlődés része.',
+      pgStartTxt: 'Az ív kezdete: ' + pgDL(pgStart) + (pgRound > 1 ? ' (most a ' + pgRound + '. kör fut)' : ''),
+      pgRestart: () => { const d = new Date(); this.setState({ prog: { start: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() } }); },
+      pgBack: pgMove(-7), pgFwd: pgMove(7), pgToggle: () => this.setState({ prog: Object.assign({}, this.state.prog, { off: !(this.state.prog || {}).off }) }), pgToggleTxt: pgOn ? 'Kikapcsolom' : 'Bekapcsolom' };
     const pdK = k => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(k); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     const wkOf = dt => { const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
     const keyOf = dt => dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate();
@@ -226,7 +247,7 @@ class Component extends DCLogic {
     const muscTxt = Object.keys(md).length ? M.filter(x => md[x[0]]).map(x => x[1]).join(', ') : '–';
     const ON = ['', 'Hétfőn', 'Kedden', 'Szerdán', 'Csütörtökön', 'Pénteken', 'Szombaton', 'Vasárnap'];
     let nextD = 0; for (let d = TD + 1; d <= TD + 7 && !nextD; d++) if (slot(d) >= 0) nextD = d;
-    const planTxt = !nAll ? '' : s.dur + ' percre: ' + str.length + ' gyakorlat, ' + str.length * dose.setsN + ' sorozat' + (nAll > str.length ? ', bemelegítéssel' : '') + '.';
+    const planTxt = !nAll ? '' : (pgOn ? pgWeek + '. hét, ' + pgPh[1].toLowerCase() + '. ' : '') + s.dur + ' percre: ' + str.length + ' gyakorlat, ' + str.length * dose.setsN + ' sorozat' + (nAll > str.length ? ', bemelegítéssel' : '') + '.';
     const nextTxt = !ids.length ? '' : 'Ma: ' + focusFor(TD) + '.' + (ids.length >= 3 && nextD ? ' ' + ON[wd(nextD)] + ': ' + focusFor(nextD) + '.' : '');
 
     /* ---- naptár ---- */
@@ -413,7 +434,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),

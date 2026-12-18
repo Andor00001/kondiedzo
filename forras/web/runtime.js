@@ -1,7 +1,7 @@
 /* Kondiedző – kis sablon-futtató: a tervező vászon x-dc sablonját rajzolja ki böngészőben */
 (function () {
   var root, tpl, comp, queued = false, lastScreen = null;
-  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched', 'wlog', 'wd', 'sugNo', 'sugOk', 'remDays', 'remHour', 'ft', 'ftSkip'];
+  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched', 'wlog', 'wd', 'sugNo', 'sugOk', 'remDays', 'remHour', 'ft', 'ftSkip', 'prog'];
   var KEY = 'kondiedzo.v1', KEYPH = 'kondiedzo.ph', lastPh = '';
   var SCREENS = ['edzes', 'naptar', 'osszefoglalo', 'meres', 'etkezes', 'cikkek', 'gepek', 'utmutato'];
   function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
@@ -64,6 +64,7 @@
     var t = document.getElementById('tpl'); tpl = t.content;
     comp = new window.Component({});
     load();
+    if (!comp.state.prog || !comp.state.prog.start) { var nd = new Date(); comp.state.prog = Object.assign({}, comp.state.prog, { start: nd.getFullYear() + '-' + (nd.getMonth() + 1) + '-' + nd.getDate() }); }
     window.__kd = comp;
     var h = location.hash.slice(1); if (SCREENS.indexOf(h) >= 0) comp.state.screen = h;
     window.addEventListener('hashchange', function () { var h = location.hash.slice(1); if (SCREENS.indexOf(h) >= 0 && h !== comp.state.screen) comp.setState({ screen: h, art: '' }); });

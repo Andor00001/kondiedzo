@@ -283,6 +283,33 @@ rep("    const pdK = k => {", """    const SKEY = k => { const q = k.split('-');
       strNote: 'A pontszám a legjobb sorozataidból becsült erőt veti össze a testsúlyoddal. Tájékoztató szám, nem orvosi vagy edzői minősítés.' };
     const pdK = k => {""")
 rep("logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals,", "logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals,")
+# 2026-12-18: 12 hetes programív
+rep("    const base = old60 ? Object.assign({}, base0, { rest: D.restUp[base0.rest] || base0.rest, min: base0.min + 1 }) : base0;",
+"""    const base1 = old60 ? Object.assign({}, base0, { rest: D.restUp[base0.rest] || base0.rest, min: base0.min + 1 }) : base0;
+    const PG = s.prog || {}, pgOn = !PG.off && !!PG.start;
+    const pgStart = (() => { const m = /^(\\d+)-(\\d+)-(\\d+)$/.exec(PG.start || ''); const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(); d.setHours(0, 0, 0, 0); return d; })();
+    const pgDay0 = (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; })();
+    const pgWeekAbs = Math.max(0, Math.floor(Math.round((pgDay0 - pgStart) / 864e5) / 7));
+    const pgWeek = pgWeekAbs % 12 + 1, pgRound = Math.floor(pgWeekAbs / 12) + 1;
+    const PH = w => w <= 4 ? ['alap', 'Alapozás', '#3B3530'] : w <= 7 ? ['nov', 'Terhelésnövelés', '#6B645C'] : w === 8 ? ['konny', 'Könnyített hét', '#E9A184'] : w <= 11 ? ['eros', 'Erősebb szakasz', '#ECE7DE'] : ['konny', 'Könnyített hét, újramérés', '#E9A184'];
+    const pgPh = PH(pgWeek);
+    const shiftR = (r, d) => { const m = /^(\\d+)–(\\d+)$/.exec(r || ''); if (!m) return r; const a = Math.max(3, +m[1] - d), b = Math.max(a + 2, +m[2] - d); return a + '–' + b; };
+    const base = !pgOn ? base1 : pgPh[0] === 'nov' ? Object.assign({}, base1, { setsN: base1.setsN + 1, sets: String(base1.setsN + 1), reps: shiftR(base1.reps, 2), min: Math.round(base1.min * (base1.setsN + 1) / base1.setsN) })
+      : pgPh[0] === 'eros' ? Object.assign({}, base1, { setsN: base1.setsN + 1, sets: String(base1.setsN + 1), reps: shiftR(base1.reps, 4), rest: D.restUp[base1.rest] || base1.rest, min: Math.round(base1.min * (base1.setsN + 1) / base1.setsN) + 1 })
+      : pgPh[0] === 'konny' ? Object.assign({}, base1, { setsN: Math.max(1, Math.ceil(base1.setsN / 2)), sets: String(Math.max(1, Math.ceil(base1.setsN / 2))) })
+      : base1;""")
+rep("    const planTxt = !nAll ? '' : s.dur + ' percre: '", "    const planTxt = !nAll ? '' : (pgOn ? pgWeek + '. hét, ' + pgPh[1].toLowerCase() + '. ' : '') + s.dur + ' percre: '")
+rep("    const pdK = k => {", """    const pgDL = d => MNS[d.getMonth()].slice(0, 3) + '. ' + d.getDate() + '.';
+    const pgMove = dd => () => { const d = new Date(pgStart); d.setDate(d.getDate() + dd); this.setState({ prog: Object.assign({}, this.state.prog, { start: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() }) }); };
+    const pgVals = { pgOn, pgOff: !pgOn, pgTitle: pgOn ? pgWeek + '. hét a 12-ből' : 'A programív ki van kapcsolva', pgPhase: pgOn ? pgPh[1] + (pgRound > 1 ? ' · ' + pgRound + '. kör' : '') : 'Minden héten ugyanaz a terhelés.',
+      pgWeeks: Array.from({ length: 12 }, (_, i) => { const w = i + 1, p = PH(w), cur = pgOn && w === pgWeek, past = pgOn && w < pgWeek, ws = new Date(pgStart); ws.setDate(ws.getDate() + (pgRound - 1) * 84 + i * 7);
+        return { n: String(w), bg: p[2], op: past ? '0.45' : '1', bd: cur ? '#C4532D' : 'transparent', fg: p[2] === '#E9A184' || p[2] === '#ECE7DE' ? '#151311' : '#ECE7DE', lab: w + '. hét, ' + p[1] + ', ' + pgDL(ws) + (cur ? ', most' : ''), cur: cur ? 'most' : '' }; }),
+      pgDesc: pgPh[0] === 'alap' ? 'Ezeken a heteken megszokod a gépeket és a mozgást. Több ismétlés, közepes súly.' : pgPh[0] === 'nov' ? 'Eggyel több sorozat, kevesebb ismétlés. Ha minden sorozat megy, emelj súlyt.' : pgPh[0] === 'eros' ? 'A legnehezebb szakasz: több sorozat, kevesebb ismétlés, hosszabb pihenő.' : 'Fele annyi sorozat, hogy a tested utolérje magát. Ez is a fejlődés része.',
+      pgStartTxt: 'Az ív kezdete: ' + pgDL(pgStart) + (pgRound > 1 ? ' (most a ' + pgRound + '. kör fut)' : ''),
+      pgRestart: () => { const d = new Date(); this.setState({ prog: { start: d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() } }); },
+      pgBack: pgMove(-7), pgFwd: pgMove(7), pgToggle: () => this.setState({ prog: Object.assign({}, this.state.prog, { off: !(this.state.prog || {}).off }) }), pgToggleTxt: pgOn ? 'Kikapcsolom' : 'Bekapcsolom' };
+    const pdK = k => {""")
+rep("...strVals,", "...strVals, ...pgVals,")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))
