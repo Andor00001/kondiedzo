@@ -310,6 +310,26 @@ rep("    const pdK = k => {", """    const pgDL = d => MNS[d.getMonth()].slice(0
       pgBack: pgMove(-7), pgFwd: pgMove(7), pgToggle: () => this.setState({ prog: Object.assign({}, this.state.prog, { off: !(this.state.prog || {}).off }) }), pgToggleTxt: pgOn ? 'Kikapcsolom' : 'Bekapcsolom' };
     const pdK = k => {""")
 rep("...strVals,", "...strVals, ...pgVals,")
+# 2026-12-18: bemelegítő sor a napi izmokhoz
+rep("    const warm = warm0 && warmMin ? Object.assign({}, warm0, { time: warmMin + ' perc', min: warmMin }) : warm0;",
+"""    const WM = { felso: [['Karkörzés előre, majd hátra', 30], ['Vállkörzés, lassan', 20], ['Fekvőtámasz falnak dőlve, 10 lassú', 35]],
+      hat: [['Lapockazárás: karok előre, lapockák össze-szét', 30], ['Úszómozdulat állva, karok hátra-előre', 30], ['Csuklókörzés mindkét irányba', 20]],
+      nyak: [['Fej lassú döntése jobbra-balra, rántás nélkül', 20]],
+      also: [['Guggolás saját súllyal, 10 lassú', 40], ['Lábelőrelendítés kapaszkodva, lábanként 10', 40], ['Kitörés helyben, váltott lábbal, 8', 35]],
+      vadli: [['Bokakörzés, majd 15 lábujjra emelés', 30]],
+      torzs: [['Csípőkörzés mindkét irányba', 20], ['Macska-tehén négykézláb: hát domborítása-homorítása', 30], ['Törzscsavarás állva, lassan', 20]] };
+    const WG = { mell: 'felso', vall: 'felso', tricepsz: 'felso', hat: 'hat', bicepsz: 'hat', csuklya: 'hat', alkar: 'hat', nyak: 'nyak', comb: 'also', farizom: 'also', hcomb: 'also', kozelito: 'also', tavolito: 'also', vadli: 'vadli', has: 'torzs', ferde: 'torzs', alsohas: 'torzs', derek: 'torzs' };
+    const wbCardio = old60 || s.age === '45' ? 120 : 60;
+    const warmFor = list => { if (!warm0) return null; const gs = []; (list || []).forEach(m => { const g = WG[m]; if (g && gs.indexOf(g) < 0) gs.push(g); }); if (!gs.length) gs.push('also', 'felso');
+      const moves = []; for (let r = 0; r < 3 && moves.length < 4; r++) gs.forEach(g => { const mv = WM[g][r]; if (mv && moves.length < 4) moves.push(mv); });
+      const eqN = D.eq[warm0.eq] ? D.eq[warm0.eq].n : '', cardT = warm0.eq === 'talaj' ? 'Helyben járás magas térdemeléssel' : eqN + ', könnyű tempóban';
+      const steps = [[cardT, wbCardio]].concat(moves), sec = steps.reduce((a, x) => a + x[1], 0), mn = Math.max(3, Math.min(5, Math.round(sec / 60)));
+      const fmtS = v => v >= 60 ? Math.round(v / 60) + ' perc' : v + ' mp';
+      return Object.assign({}, warm0, { id: 'wb', n: 'Bemelegítő sor', time: mn + ' perc', min: mn, pace: 'könnyű', how: steps.map(x => x[0] + ' · ' + fmtS(x[1])), steps, isWB: true }); };
+    const warm = warm0 ? Object.assign({}, warm0, { min: Math.max(3, Math.min(5, Math.round((wbCardio + 150) / 60))) }) : null;""")
+rep("const a = (warm ? [warm] : []).concat(pickEx(split(k)));", "const a = (warm ? [warmFor(split(k))] : []).concat(pickEx(split(k)));")
+rep("hasSets: !x.time, setRow:", "isWB: !!x.isWB, wbGuide: () => { if (window.KDTimer && x.steps) window.KDTimer.seq(x.steps.map(z => ({ t: z[0], sec: z[1] })), 'Mehet az edzés!'); }, wbSkip: () => { const dn = Object.assign({}, this.state.done); dn[x.id] = true; dn['skip:' + x.id] = true; this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); }, wbGuideTxt: 'Végigvezetsz (' + (x.time || '') + ')', hasSets: !x.time, setRow:")
+rep("musc: x.time ? 'Keringés, egész test' :", "musc: x.isWB ? 'A mai izmokhoz igazítva' : x.time ? 'Keringés, egész test' :")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

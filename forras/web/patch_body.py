@@ -213,5 +213,8 @@ b = b.replace('<svg viewBox="0 0 640 250" role="img" aria-label="Testsúly', '<s
 _c = 'padding-top:40px;padding-bottom:88px;display:flex;flex-direction:column;gap:32px">'
 _i = b.index(_c, b.index('Naptár · {{gymName}}')) + len(_c)
 b = b[:_i] + '\n' + open(R + 'wprog.html').read().strip() + '\n' + b[_i:]
+# 2026-12-18: bemelegítő sor gombjai
+_k2 = '<button type="button" onClick="{{x.pick}}" aria-pressed="{{x.pressed}}"'
+b = b.replace(_k2, '<sc-if value="{{x.isWB}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" onClick="{{x.wbGuide}}" style="min-height:56px;padding:0 22px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;background:#C4532D;color:#FFFFFF;border:0">{{x.wbGuideTxt}}</button><button type="button" onClick="{{x.wbSkip}}" style="min-height:56px;padding:0 20px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;background:transparent;color:#151311;border:2px solid #151311">Kihagyom ma</button></div></sc-if>\n' + _k2, 1)
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))

@@ -1,6 +1,6 @@
 /* Kondiedző – pihenőidőzítő. Az oldaltól külön fut, hogy a visszaszámlálás ne rajzolja újra az egész felületet. */
 (function () {
-  var KEY = 'kondiedzo.hang', end = 0, total = 0, tick = null, hideT = null, ac = null, el = null;
+  var KEY = 'kondiedzo.hang', queue = [], qTot = 0, qEnd = '', end = 0, total = 0, tick = null, hideT = null, ac = null, el = null;
   function soundOn() { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } }
   function css() {
     var s = document.createElement('style');
@@ -26,7 +26,7 @@
     el.addEventListener('click', function (e) {
       var a = e.target.closest('button'); a = a && a.getAttribute('data-a');
       if (a === 'plus') { end += 15000; total += 15; draw(); }
-      else if (a === 'skip') stop();
+      else if (a === 'skip') { if (queue.length && !el.classList.contains('kesz')) done(); else stop(); }
       else if (a === 'hang') { try { localStorage.setItem(KEY, soundOn() ? '0' : '1'); } catch (x) {} draw(); }
       else if (el.classList.contains('kesz')) stop();
     });
@@ -54,27 +54,31 @@
     } catch (e) {}
   }
   function done() {
+    if (queue.length) { var nx = queue.shift(); shortBeep(); try { if (navigator.vibrate) navigator.vibrate(200); } catch (e) {} run(nx.sec, 'Bemelegítés ' + (qTot - queue.length) + '/' + qTot + ' · ' + nx.t, true); return; }
     clearInterval(tick); tick = null; end = 0;
     el.classList.add('kesz'); el.setAttribute('aria-live', 'assertive');
-    el.querySelector('.n').textContent = 'Mehet!';
+    el.querySelector('.n').textContent = qEnd || 'Mehet!'; qEnd = '';
     el.querySelector('[data-a="plus"]').style.display = 'none';
     el.querySelector('[data-a="skip"]').textContent = 'Rendben';
     beep(); try { if (navigator.vibrate) navigator.vibrate([250, 120, 250, 120, 400]); } catch (e) {}
     clearTimeout(hideT); hideT = setTimeout(stop, 8000);
   }
-  function stop() { clearInterval(tick); tick = null; clearTimeout(hideT); end = 0; if (el) { el.classList.remove('on', 'kesz'); el.setAttribute('aria-live', 'off'); document.body.style.paddingBottom = ''; } }
+  function shortBeep() { if (!soundOn() || !ac) return; try { var o = ac.createOscillator(), g = ac.createGain(), at = ac.currentTime; o.frequency.value = 660; g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.3, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18); o.connect(g); g.connect(ac.destination); o.start(at); o.stop(at + 0.2); } catch (e) {} }
+  function stop() { queue = []; qEnd = ''; clearInterval(tick); tick = null; clearTimeout(hideT); end = 0; if (el) { el.classList.remove('on', 'kesz'); el.setAttribute('aria-live', 'off'); document.body.style.paddingBottom = ''; } }
+  function run(sec, label, keepEnd) {
+    if (!el) build();
+    try { if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
+    clearInterval(tick); clearTimeout(hideT);
+    total = sec; end = Date.now() + sec * 1000;
+    el.classList.remove('kesz'); el.classList.add('on'); el.setAttribute('aria-live', 'off');
+    el.querySelector('.l').textContent = label || '';
+    el.querySelector('[data-a="plus"]').style.display = '';
+    el.querySelector('[data-a="skip"]').textContent = queue.length ? 'Következő' : 'Kihagyom';
+    draw(); tick = setInterval(draw, 250); document.body.style.paddingBottom = el.offsetHeight + 'px';
+  }
   window.KDTimer = {
-    start: function (sec, label) {
-      if (!el) build();
-      try { if (!ac) { var A = window.AudioContext || window.webkitAudioContext; if (A) ac = new A(); } if (ac && ac.state === 'suspended') ac.resume(); } catch (e) {}
-      clearInterval(tick); clearTimeout(hideT);
-      total = sec; end = Date.now() + sec * 1000;
-      el.classList.remove('kesz'); el.classList.add('on'); el.setAttribute('aria-live', 'off');
-      el.querySelector('.l').textContent = 'Pihenő · ' + (label || '');
-      el.querySelector('[data-a="plus"]').style.display = '';
-      el.querySelector('[data-a="skip"]').textContent = 'Kihagyom';
-      draw(); tick = setInterval(draw, 250); document.body.style.paddingBottom = el.offsetHeight + 'px';
-    },
+    start: function (sec, label) { queue = []; qEnd = ''; run(sec, 'Pihenő · ' + (label || ''), false); },
+    seq: function (list, endTxt) { if (!list || !list.length) return; queue = list.slice(1); qTot = list.length; run(list[0].sec, 'Bemelegítés 1/' + qTot + ' · ' + list[0].t, false); qEnd = endTxt || ''; },
     stop: stop,
     running: function () { return !!end; }
   };

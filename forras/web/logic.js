@@ -63,7 +63,21 @@ class Component extends DCLogic {
     const split = k => ids.length < 3 ? ids : ids.filter((_, i) => i % 2 === k % 2);
     const warm0 = D.warm.find(x => has(x.eq));
     const warmMin = old60 ? 10 : s.age === '45' ? 9 : 0;
-    const warm = warm0 && warmMin ? Object.assign({}, warm0, { time: warmMin + ' perc', min: warmMin }) : warm0;
+    const WM = { felso: [['Karkörzés előre, majd hátra', 30], ['Vállkörzés, lassan', 20], ['Fekvőtámasz falnak dőlve, 10 lassú', 35]],
+      hat: [['Lapockazárás: karok előre, lapockák össze-szét', 30], ['Úszómozdulat állva, karok hátra-előre', 30], ['Csuklókörzés mindkét irányba', 20]],
+      nyak: [['Fej lassú döntése jobbra-balra, rántás nélkül', 20]],
+      also: [['Guggolás saját súllyal, 10 lassú', 40], ['Lábelőrelendítés kapaszkodva, lábanként 10', 40], ['Kitörés helyben, váltott lábbal, 8', 35]],
+      vadli: [['Bokakörzés, majd 15 lábujjra emelés', 30]],
+      torzs: [['Csípőkörzés mindkét irányba', 20], ['Macska-tehén négykézláb: hát domborítása-homorítása', 30], ['Törzscsavarás állva, lassan', 20]] };
+    const WG = { mell: 'felso', vall: 'felso', tricepsz: 'felso', hat: 'hat', bicepsz: 'hat', csuklya: 'hat', alkar: 'hat', nyak: 'nyak', comb: 'also', farizom: 'also', hcomb: 'also', kozelito: 'also', tavolito: 'also', vadli: 'vadli', has: 'torzs', ferde: 'torzs', alsohas: 'torzs', derek: 'torzs' };
+    const wbCardio = old60 || s.age === '45' ? 120 : 60;
+    const warmFor = list => { if (!warm0) return null; const gs = []; (list || []).forEach(m => { const g = WG[m]; if (g && gs.indexOf(g) < 0) gs.push(g); }); if (!gs.length) gs.push('also', 'felso');
+      const moves = []; for (let r = 0; r < 3 && moves.length < 4; r++) gs.forEach(g => { const mv = WM[g][r]; if (mv && moves.length < 4) moves.push(mv); });
+      const eqN = D.eq[warm0.eq] ? D.eq[warm0.eq].n : '', cardT = warm0.eq === 'talaj' ? 'Helyben járás magas térdemeléssel' : eqN + ', könnyű tempóban';
+      const steps = [[cardT, wbCardio]].concat(moves), sec = steps.reduce((a, x) => a + x[1], 0), mn = Math.max(3, Math.min(5, Math.round(sec / 60)));
+      const fmtS = v => v >= 60 ? Math.round(v / 60) + ' perc' : v + ' mp';
+      return Object.assign({}, warm0, { id: 'wb', n: 'Bemelegítő sor', time: mn + ' perc', min: mn, pace: 'könnyű', how: steps.map(x => x[0] + ' · ' + fmtS(x[1])), steps, isWB: true }); };
+    const warm = warm0 ? Object.assign({}, warm0, { min: Math.max(3, Math.min(5, Math.round((wbCardio + 150) / 60))) }) : null;
     const withCardio = (s.goal === 'fogy' || s.body === 'telt') && has(D.cardio.eq);
     const rank = x => (s.own[x.eq] ? 0 : 1) + (soft && D.hard.indexOf(x.id) >= 0 ? 2 : 0);
     const cardioMin = s.dur <= 35 ? 10 : 20;
@@ -75,7 +89,7 @@ class Component extends DCLogic {
     const avail = ids.length ? pickEx(split(0)).length : 0;
     const setsN = avail && avail < nEx ? Math.min(base.setsN + 2, Math.round(base.setsN * nEx / avail)) : base.setsN;
     const dose = Object.assign({}, base, { setsN, sets: String(setsN), min: Math.round(base.min * setsN / base.setsN) });
-    const listFor = d => { const k = slot(d); if (k < 0 || !ids.length) return []; const a = (warm ? [warm] : []).concat(pickEx(split(k))); if (withCardio) a.push(cardio); return a; };
+    const listFor = d => { const k = slot(d); if (k < 0 || !ids.length) return []; const a = (warm ? [warmFor(split(k))] : []).concat(pickEx(split(k))); if (withCardio) a.push(cardio); return a; };
     const focusFor = d => { const k = slot(d); return k < 0 || !ids.length ? '' : split(k).map(mName).join(', '); };
     const cautionFor = x => { const f = D.caution.find(c => s.flags[c.id] && c.ex.indexOf(x.id) >= 0); return f ? f.t : ''; };
     const mins = x => x.min || dose.min;
@@ -220,12 +234,12 @@ class Component extends DCLogic {
     const view = (x, i) => {
       const e = D.eq[x.eq], on = !!s.done[x.id], cau = cautionFor(x), mk = s.maker === 'ok' && !!e.maker, an = x.anim || '', showAn = !!an && !!s.anim[x.id];
       return { num: ('0' + (i + 1)).slice(-2), n: x.n, img: eqImg(x.eq), pic: showAn ? an : eqImg(x.eq), hasAnim: !!an, togAnim: togIn('anim', x.id), animBtn: showAn ? 'Fotó' : 'Mozgás', animPressed: showAn ? 'true' : 'false', alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,
-        musc: x.time ? 'Keringés, egész test' : [x.pri].concat(x.sec).map(mName).join(' · '),
+        musc: x.isWB ? 'A mai izmokhoz igazítva' : x.time ? 'Keringés, egész test' : [x.pri].concat(x.sec).map(mName).join(' · '),
         stats: x.time ? [{ l: 'Alkalom', v: '1' }, { l: 'Tempó', v: x.pace }, { l: 'Idő', v: x.time }]
           : [{ l: 'Sorozat', v: dose.sets }, { l: 'Ismétlés', v: repsOf(x) }, { l: 'Összesen', v: tot(dose.setsN, repsOf(x)) }, { l: 'Pihenő', v: dose.rest }, { l: 'Idő', v: 'kb. ' + dose.min + ' perc' }],
         dose: doseTxt(x), clock: '',
         how: x.how.map(t => ({ t })), hasCau: !!cau, cau, hasMk: mk, mk: e.maker || '',
-        pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', hasSets: !x.time, setRow: x.time ? [] : setRow(x), wp: wPanel(x) || {}, hasWp: !!wPanel(x), setHint: x.time ? '' : (wPanel(x) ? 'Állítsd be, mennyit csináltál, és koppints a sorozat számára. Utána indul a pihenő (' + dose.rest + ').' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').'),
+        pick: togDone(x), pressed: on ? 'true' : 'false', btn: on ? 'Megvan' : 'Kész', isWB: !!x.isWB, wbGuide: () => { if (window.KDTimer && x.steps) window.KDTimer.seq(x.steps.map(z => ({ t: z[0], sec: z[1] })), 'Mehet az edzés!'); }, wbSkip: () => { const dn = Object.assign({}, this.state.done); dn[x.id] = true; dn['skip:' + x.id] = true; this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); }, wbGuideTxt: 'Végigvezetsz (' + (x.time || '') + ')', hasSets: !x.time, setRow: x.time ? [] : setRow(x), wp: wPanel(x) || {}, hasWp: !!wPanel(x), setHint: x.time ? '' : (wPanel(x) ? 'Állítsd be, mennyit csináltál, és koppints a sorozat számára. Utána indul a pihenő (' + dose.rest + ').' : 'Koppints a sorozat számára, amint megvan. Utána indul a pihenő (' + dose.rest + ').'),
         bbg: on ? INK : 'transparent', bfg: on ? CREAM : INK, ck: on ? CREAM : 'transparent' };
     };
     const muscles = M.map(([id, n]) => Object.assign({ n, pick: togIn('sel', id) }, chip(!!s.sel[id])));
