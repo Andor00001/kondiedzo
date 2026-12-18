@@ -140,6 +140,15 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 <sc-if value="{{hasRemMsg}}" hint-placeholder-val="{{false}}"><p role="status" style="margin:0;font-size:15px;line-height:1.45">{{remMsg}}</p></sc-if>
 </div></sc-if>
 </div>
+<div style="border:2px solid #151311;background:#FBF8F3;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between"><div style="min-width:0"><p style="margin:0 0 4px;font-family:'Archivo Narrow',sans-serif;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;font-size:12px;color:#9C3F20">Edző</p><h3 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;font-size:clamp(22px,2.2vw,30px);line-height:1.05">Mi változott ma?</h3></div><button type="button" onClick="{{chatTog}}" aria-expanded="{{chatExp}}" style="min-height:52px;padding:0 20px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;background:transparent;color:#151311;border:2px solid #151311">{{chatBtn}}</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><sc-for list="{{chatChips}}" as="c" hint-placeholder-count="6"><button type="button" onClick="{{c.pick}}" style="min-height:48px;padding:0 14px;font:inherit;font-size:15px;cursor:pointer;background:#ECE7DE;color:#151311;border:1.5px solid #8E877E">{{c.n}}</button></sc-for></div>
+<sc-if value="{{chatOpen}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:12px">
+<sc-if value="{{hasChat}}" hint-placeholder-val="{{false}}"><div role="log" aria-live="polite" style="display:flex;flex-direction:column;gap:8px;max-height:340px;overflow-y:auto"><sc-for list="{{chatMsgs}}" as="m" hint-placeholder-count="2"><sc-if value="{{m.me}}" hint-placeholder-val="{{false}}"><p style="margin:0;align-self:flex-end;max-width:85%;padding:10px 14px;background:#151311;color:#ECE7DE;font-size:16px;line-height:1.45">{{m.t}}</p></sc-if><sc-if value="{{m.ed}}" hint-placeholder-val="{{true}}"><p style="margin:0;align-self:flex-start;max-width:90%;padding:10px 14px;background:#ECE7DE;color:#151311;font-size:16px;line-height:1.45"><strong>Edző:</strong> {{m.t}}</p></sc-if></sc-for></div></sc-if>
+<div style="display:flex;gap:8px"><label for="chat-be" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Írd meg az edződnek</label><input id="chat-be" type="text" value="{{chatIn}}" onChange="{{onChatIn}}" placeholder="pl. csak 25 percem van, fáj a térdem" autocomplete="off" style="flex:1 1 0;width:100%;min-width:0;min-height:56px;box-sizing:border-box;padding:0 14px;border:1.5px solid #8E877E;background:#FFFFFF;color:#151311;font:inherit;font-size:17px"><button type="button" onClick="{{chatGo}}" style="min-height:56px;padding:0 20px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;background:#C4532D;color:#FFFFFF;border:0">Küldöm</button></div>
+</div></sc-if>
+<p style="margin:0;font-size:14px;line-height:1.45;color:#5F5850">{{chatPlan}} <strong>{{chatMods}}</strong></p>
+</div>
 
 <div style="display:flex;flex-wrap:wrap;gap:24px 48px;align-items:flex-end;justify-content:space-between">
 <div style="flex:1 1 480px;min-width:0"><h2 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:clamp(32px,3.6vw,52px);line-height:0.96">Ezekkel a gépekkel, ezekkel a gyakorlatokkal</h2><p style="margin:12px 0 0;font-size:17px;color:#5F5850">{{nextTxt}}</p><p style="margin:6px 0 0;font-size:18px;font-weight:700">{{planTxt}}</p></div>
@@ -506,12 +515,13 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 </script>
 
 <noscript>A Kondiedző működéséhez engedélyezd a JavaScriptet.</noscript>
-<script src="data.js?v=ab4bff41"></script>
+<script src="data.js?v=1604d75c"></script>
 <script src="supabase.js?v=2"></script>
-<script src="config.js?v=ab4bff41"></script>
-<script src="backend.js?v=ab4bff41"></script>
-<script src="timer.js?v=ab4bff41"></script>
-<script src="runtime.js?v=ab4bff41"></script>
-<script src="logic.js?v=ab4bff41"></script>
+<script src="config.js?v=1604d75c"></script>
+<script src="backend.js?v=1604d75c"></script>
+<script src="timer.js?v=1604d75c"></script>
+<script src="coach.js?v=1604d75c"></script>
+<script src="runtime.js?v=1604d75c"></script>
+<script src="logic.js?v=1604d75c"></script>
 </body>
 </html>

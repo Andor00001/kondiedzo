@@ -201,7 +201,7 @@ b = b.replace(_k, open(R + 'wpanel.html').read().strip() + '<sc-if value="{{x.ha
 # 2026-12-18: heti cél és emlékeztető a terv fölött
 _s = 'padding-top:56px;padding-bottom:88px;display:flex;flex-direction:column;gap:24px">'
 assert b.count(_s) == 1
-b = b.replace(_s, _s + '\n' + open(R + 'wstreak.html').read().strip() + '\n')
+b = b.replace(_s, _s + '\n' + open(R + 'wstreak.html').read().strip() + '\n' + open(R + 'wchat.html').read().strip() + '\n')
 # 2026-12-18: szintfelmérés a heti cél fölött
 b = b.replace(_s, _s + '\n' + open(R + 'wft.html').read().strip() + '\n')
 # 2026-12-18: erőpontszám a Mérés fülön, a grafikonok elején

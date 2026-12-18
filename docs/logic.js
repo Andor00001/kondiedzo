@@ -83,12 +83,14 @@ class Component extends DCLogic {
     const cardioMin = s.dur <= 35 ? 10 : 20;
     const cardio = Object.assign({}, D.cardio, { time: cardioMin + ' perc', min: cardioMin });
     const nEx = Math.max(1, Math.round((s.dur - (warm ? warm.min : 0) - (withCardio ? cardioMin : 0)) / base.min));
-    const pickEx = list => { const pools = list.map(id => D.ex.filter(x => x.pri === id && has(x.eq)).map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0])), out = [];
+    const exOut = x => !!(s.chatEx || {})[x.id] || (s.chatEq || {})[x.eq] === dKey(TD);
+    const pickEx = list => { const pools = list.map(id => D.ex.filter(x => x.pri === id && has(x.eq) && !exOut(x)).map((x, i) => [x, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(a => a[0])), out = [];
       for (let r = 0; r < 4 && out.length < nEx; r++) pools.forEach(p => { if (p[r] && out.length < nEx) out.push(p[r]); });
       return out.sort((a, b) => list.indexOf(a.pri) - list.indexOf(b.pri)); };
     const avail = ids.length ? pickEx(split(0)).length : 0;
     const setsN = avail && avail < nEx ? Math.min(base.setsN + 2, Math.round(base.setsN * nEx / avail)) : base.setsN;
-    const dose = Object.assign({}, base, { setsN, sets: String(setsN), min: Math.round(base.min * setsN / base.setsN) });
+    const setsE = s.easy === dKey(TD) ? Math.max(1, setsN - 1) : setsN;
+    const dose = Object.assign({}, base, { setsN: setsE, sets: String(setsE), min: Math.round(base.min * setsE / base.setsN) });
     const listFor = d => { const k = slot(d); if (k < 0 || !ids.length) return []; const a = (warm ? [warmFor(split(k))] : []).concat(pickEx(split(k))); if (withCardio) a.push(cardio); return a; };
     const focusFor = d => { const k = slot(d); return k < 0 || !ids.length ? '' : split(k).map(mName).join(', '); };
     const cautionFor = x => { const f = D.caution.find(c => s.flags[c.id] && c.ex.indexOf(x.id) >= 0); return f ? f.t : ''; };
@@ -231,6 +233,21 @@ class Component extends DCLogic {
         del: () => KB.progDel && KB.progDel(p.path), no: () => this.setState({ progAsk: '' }) })),
       onProg: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f && KB.progUp) shrink(f, d => KB.progUp(d)); },
       progMsg: s.progBusy ? 'Feltöltés…' : (s.progMsg || ''), hasProgMsg: !!s.progBusy || !!s.progMsg };
+    const chatSend = txt => { const st = this.state, C = window.KDCoach; if (!C || !String(txt || '').trim()) return;
+      const r = C.reply(txt, { D, TK: dKey(TD), chatEx: st.chatEx || {}, chatEq: st.chatEq || {}, flags: st.flags || {}, sel: st.sel || {} });
+      const o = { chat: (st.chat || []).concat([{ w: 'te', t: String(txt).slice(0, 300) }, { w: 'edzo', t: r.say }]).slice(-20), chatIn: '', chatOpen: true };
+      if (r.patch) { const P = Object.assign({}, r.patch);
+        if (P.goHome) { delete P.goHome; const pl = st.places || [], h = pl.find(q => q.id === 'otthon'); if (!h) o.places = pl.concat([{ id: 'otthon', n: 'Otthon', eq: ['talaj'] }]); o.gym = 'otthon'; o.done = {}; o.finished = false; o.gymTouched = true; }
+        Object.assign(o, P); }
+      this.setState(o); };
+    const todayNames = listFor(TD).map(x => x.n);
+    const CHIPS = ['Csak 20 percem van', 'Fáj a térdem', 'Foglalt egy gép', 'Ma otthon edzek', 'Fáradt vagyok', 'Visszaállítás'];
+    const chatVals = { chatOpen: !!s.chatOpen, chatTog: () => this.setState({ chatOpen: !this.state.chatOpen }), chatExp: s.chatOpen ? 'true' : 'false', chatBtn: s.chatOpen ? 'Bezárom' : 'Megírom',
+      chatMsgs: (s.chat || []).map(m => ({ t: m.t, me: m.w === 'te', ed: m.w !== 'te', who: m.w === 'te' ? 'Te' : 'Edző' })), hasChat: (s.chat || []).length > 0,
+      chatIn: s.chatIn || '', onChatIn: e => this.setState({ chatIn: e.target.value }), chatGo: () => chatSend(this.state.chatIn),
+      chatChips: CHIPS.map(n => ({ n, pick: () => n === 'Foglalt egy gép' ? this.setState({ chatOpen: true, chatIn: 'Foglalt a ' }) : chatSend(n) })),
+      chatPlan: todayNames.length ? 'A mai terv most: ' + todayNames.join(', ') + '.' : 'Ma nincs edzés a tervben.',
+      chatMods: [((Object.keys(s.chatEx || {}).length) ? Object.keys(s.chatEx).length + ' gyakorlat kivéve' : ''), (Object.keys(s.chatEq || {}).filter(k => s.chatEq[k] === dKey(TD)).length ? 'foglalt gép kihagyva' : ''), (s.easy === dKey(TD) ? 'könnyített nap' : '')].filter(Boolean).join(' · ') };
     const wPanel = x => { const top = topOf(repsOf(x)); if (x.time || !top) return null;
       const W = WSTEP[x.eq], d = draftOf(s, x), L = lastOf(x), sg = sugOf(x), dn = s.done['w:' + x.id] || [];
       const no = (s.sugNo || {})[x.id] === (sg && sg.key), acc = (s.sugOk || {})[x.id] === (sg && sg.key), showSug = !!sg && !no && !acc && !dn.length;
@@ -463,7 +480,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals, ...progVals,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals, ...progVals, ...chatVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),

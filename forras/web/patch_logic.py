@@ -348,6 +348,27 @@ rep("    const wPanel = x => {", """    const recRows = Object.keys(wlog).map(id
       progMsg: s.progBusy ? 'Feltöltés…' : (s.progMsg || ''), hasProgMsg: !!s.progBusy || !!s.progMsg };
     const wPanel = x => {""")
 rep("...strVals, ...pgVals,", "...strVals, ...pgVals, ...progVals,")
+# 2026-12-18: edzőcsevegő
+rep("const pickEx = list => { const pools = list.map(id => D.ex.filter(x => x.pri === id && has(x.eq))", "const exOut = x => !!(s.chatEx || {})[x.id] || (s.chatEq || {})[x.eq] === dKey(TD);\n    const pickEx = list => { const pools = list.map(id => D.ex.filter(x => x.pri === id && has(x.eq) && !exOut(x))")
+rep("const dose = Object.assign({}, base, { setsN, sets: String(setsN), min: Math.round(base.min * setsN / base.setsN) });",
+    "const setsE = s.easy === dKey(TD) ? Math.max(1, setsN - 1) : setsN;\n    const dose = Object.assign({}, base, { setsN: setsE, sets: String(setsE), min: Math.round(base.min * setsE / base.setsN) });")
+rep("    const wPanel = x => {", """    const chatSend = txt => { const st = this.state, C = window.KDCoach; if (!C || !String(txt || '').trim()) return;
+      const r = C.reply(txt, { D, TK: dKey(TD), chatEx: st.chatEx || {}, chatEq: st.chatEq || {}, flags: st.flags || {}, sel: st.sel || {} });
+      const o = { chat: (st.chat || []).concat([{ w: 'te', t: String(txt).slice(0, 300) }, { w: 'edzo', t: r.say }]).slice(-20), chatIn: '', chatOpen: true };
+      if (r.patch) { const P = Object.assign({}, r.patch);
+        if (P.goHome) { delete P.goHome; const pl = st.places || [], h = pl.find(q => q.id === 'otthon'); if (!h) o.places = pl.concat([{ id: 'otthon', n: 'Otthon', eq: ['talaj'] }]); o.gym = 'otthon'; o.done = {}; o.finished = false; o.gymTouched = true; }
+        Object.assign(o, P); }
+      this.setState(o); };
+    const todayNames = listFor(TD).map(x => x.n);
+    const CHIPS = ['Csak 20 percem van', 'Fáj a térdem', 'Foglalt egy gép', 'Ma otthon edzek', 'Fáradt vagyok', 'Visszaállítás'];
+    const chatVals = { chatOpen: !!s.chatOpen, chatTog: () => this.setState({ chatOpen: !this.state.chatOpen }), chatExp: s.chatOpen ? 'true' : 'false', chatBtn: s.chatOpen ? 'Bezárom' : 'Megírom',
+      chatMsgs: (s.chat || []).map(m => ({ t: m.t, me: m.w === 'te', ed: m.w !== 'te', who: m.w === 'te' ? 'Te' : 'Edző' })), hasChat: (s.chat || []).length > 0,
+      chatIn: s.chatIn || '', onChatIn: e => this.setState({ chatIn: e.target.value }), chatGo: () => chatSend(this.state.chatIn),
+      chatChips: CHIPS.map(n => ({ n, pick: () => n === 'Foglalt egy gép' ? this.setState({ chatOpen: true, chatIn: 'Foglalt a ' }) : chatSend(n) })),
+      chatPlan: todayNames.length ? 'A mai terv most: ' + todayNames.join(', ') + '.' : 'Ma nincs edzés a tervben.',
+      chatMods: [((Object.keys(s.chatEx || {}).length) ? Object.keys(s.chatEx).length + ' gyakorlat kivéve' : ''), (Object.keys(s.chatEq || {}).filter(k => s.chatEq[k] === dKey(TD)).length ? 'foglalt gép kihagyva' : ''), (s.easy === dKey(TD) ? 'könnyített nap' : '')].filter(Boolean).join(' · ') };
+    const wPanel = x => {""")
+rep("...pgVals, ...progVals,", "...pgVals, ...progVals, ...chatVals,")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

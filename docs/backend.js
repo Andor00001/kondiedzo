@@ -2,7 +2,7 @@
 (function () {
   var CFG = window.__KB_CFG || null, sb = null, uid = '', pushT = null, lastPush = '', busyPh = false;
   var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google && CFG.googleClient), requireLogin: !!(CFG && CFG.requireLogin) };
-  var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log', 'wlog', 'sugNo', 'sugOk', 'ft', 'ftSkip', 'prog'];
+  var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log', 'wlog', 'sugNo', 'sugOk', 'ft', 'ftSkip', 'prog', 'chatEx'];
   function app() { return window.__kd; }
   function set(o) { var a = app(); if (a) a.setState(o); }
   function hu(e) {
