@@ -265,7 +265,10 @@ class Component extends DCLogic {
     const togDone = x => () => { const dn = Object.assign({}, this.state.done); if (dn[x.id]) { delete dn[x.id]; delete dn['s:' + x.id]; } else { dn[x.id] = true; dn['s:' + x.id] = dose.setsN; } this.setState({ done: dn }); if (window.KDTimer) window.KDTimer.stop(); };
     const view = (x, i) => {
       const e = D.eq[x.eq], on = !!s.done[x.id], cau = cautionFor(x), mk = s.maker === 'ok' && !!e.maker, an = x.anim || '', showAn = !!an && !!s.anim[x.id];
-      return { num: ('0' + (i + 1)).slice(-2), n: x.n, img: eqImg(x.eq), pic: showAn ? an : eqImg(x.eq), hasAnim: !!an, togAnim: togIn('anim', x.id), animBtn: showAn ? 'Fotó' : 'Mozgás', animPressed: showAn ? 'true' : 'false', alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,
+      return { num: ('0' + (i + 1)).slice(-2), n: x.n, img: eqImg(x.eq), pic: showAn ? an : eqImg(x.eq), hasAnim: !!an, togAnim: togIn('anim', x.id), animBtn: showAn ? 'Fotó' : 'Mozgás', animPressed: showAn ? 'true' : 'false', alt: e.n + ' a teremben', eqn: e.n, kind: e.kind, ...(() => { const sp = D.spots[s.sex] || [], pr = sp.filter(q => q[0] === x.pri), se = sp.filter(q => (x.sec || []).includes(q[0]));
+        const side = pr.length ? pr[0][4] : (se.length ? se[0][4] : 'f'), mn = k => (D.muscles.find(m => m[0] === k) || [0, k])[1];
+        const dots = pr.filter(q => q[4] === side).map(q => ({ x: q[1] + '%', y: q[2] + '%', sz: '14px', op: '1' })).concat(se.filter(q => q[4] === side).map(q => ({ x: q[1] + '%', y: q[2] + '%', sz: '9px', op: '0.75' })));
+        return { hasMap: !!x.pri && pr.length > 0, mapPic: D.maps[s.sex][side], mapDots: dots, mapTxt: x.pri ? mn(x.pri) : '', mapSec: (x.sec || []).length ? 'Segít: ' + x.sec.map(mn).join(', ') : '' }; })(),
         musc: x.isWB ? 'A mai izmokhoz igazítva' : x.time ? 'Keringés, egész test' : [x.pri].concat(x.sec).map(mName).join(' · '),
         stats: x.time ? [{ l: 'Alkalom', v: '1' }, { l: 'Tempó', v: x.pace }, { l: 'Idő', v: x.time }]
           : [{ l: 'Sorozat', v: dose.sets }, { l: 'Ismétlés', v: repsOf(x) }, { l: 'Összesen', v: tot(dose.setsN, repsOf(x)) }, { l: 'Pihenő', v: dose.rest }, { l: 'Idő', v: 'kb. ' + dose.min + ' perc' }],

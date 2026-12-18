@@ -405,6 +405,12 @@ rep("items: todayRaw.map(x => ({ n: x.n, e: D.eq[x.eq].n, d: x.time ? x.time : d
     "items: todayRaw.map(x => { const wr = s.done['w:' + x.id] || [], hw = !!WSTEP[x.eq]; return { n: x.n, e: D.eq[x.eq].n, d: skipd(x) ? 'kihagyva' : x.time ? x.time : wr.length ? (wr.every(z => z.w === wr[0].w && z.r === wr[0].r) ? wr.length + ' × ' + wr[0].r + (hw ? ' · ' + (wr[0].w + '').replace('.', ',') + ' kg' : '') : hw ? wr.map(z => (z.w + '').replace('.', ',') + '×' + z.r).join(', ') + ' kg' : wr.map(z => z.r).join(', ') + ' ismétlés') : dose.sets + ' × ' + repsOf(x), ok: skipd(x) ? 2 : isDone(x) ? 1 : 0 }; }) });")
 rep("mark: it.ok ? '✓' : '–', st: it.ok ? 'Kész' : 'Kimaradt', op: it.ok ? '1' : '0.6'", "mark: it.ok === 1 ? '✓' : '–', st: it.ok === 2 ? 'Kihagyva' : it.ok ? 'Kész' : 'Kimaradt', op: it.ok === 1 ? '1' : '0.6'")
 rep("diff: b ? sign(b - a, 0) + ' cm' : '' }; });", "diff: b ? sign(b - a, 0) + ' cm' : '', arr: ' → ', dot: b ? ' · ' : '' }; });")
+# 2026-12-18: izomtérkép-matrica a gyakorlatképen
+rep("alt: e.n + ' a teremben', eqn: e.n, kind: e.kind,",
+"""alt: e.n + ' a teremben', eqn: e.n, kind: e.kind, ...(() => { const sp = D.spots[s.sex] || [], pr = sp.filter(q => q[0] === x.pri), se = sp.filter(q => (x.sec || []).includes(q[0]));
+        const side = pr.length ? pr[0][4] : (se.length ? se[0][4] : 'f'), mn = k => (D.muscles.find(m => m[0] === k) || [0, k])[1];
+        const dots = pr.filter(q => q[4] === side).map(q => ({ x: q[1] + '%', y: q[2] + '%', sz: '14px', op: '1' })).concat(se.filter(q => q[4] === side).map(q => ({ x: q[1] + '%', y: q[2] + '%', sz: '9px', op: '0.75' })));
+        return { hasMap: !!x.pri && pr.length > 0, mapPic: D.maps[s.sex][side], mapDots: dots, mapTxt: x.pri ? mn(x.pri) : '', mapSec: (x.sec || []).length ? 'Segít: ' + x.sec.map(mn).join(', ') : '' }; })(),""")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

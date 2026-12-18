@@ -228,5 +228,12 @@ b = b.replace('<a href="adatvedelem.html">', '<a href="adatvedelem.html" style="
 b = b.replace('{{c.a}} → <strong style="color:#151311">{{c.b}}</strong> · {{c.diff}}', '{{c.a}}{{c.arr}}<strong style="color:#151311">{{c.b}}</strong>{{c.dot}}{{c.diff}}')
 b = b.replace('linear-gradient(90deg,rgba(14,13,12,0.9) 0%,rgba(14,13,12,0.72) 55%,rgba(14,13,12,0.55) 100%)', 'linear-gradient(90deg,rgba(14,13,12,0.78) 0%,rgba(14,13,12,0.45) 55%,rgba(14,13,12,0.2) 100%)')
 b = b.replace('position:absolute;left:16px;top:16px;background:#F3EFE8', 'position:absolute;right:12px;bottom:12px;background:#F3EFE8', 1)
+_ins = '<sc-if value="{{x.hasMap}}" hint-placeholder-val="{{true}}"><div aria-hidden="true" style="position:absolute;left:10px;top:10px;width:104px;background:rgba(251,248,243,0.94);padding:6px 6px 7px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,0.25)"><div style="position:relative;width:92px;height:137px;overflow:hidden"><img src="{{x.mapPic}}" alt="" style="display:block;width:100%;height:100%;object-fit:cover"><sc-for list="{{x.mapDots}}" as="d" hint-placeholder-count="2"><span style="position:absolute;left:{{d.x}};top:{{d.y}};width:{{d.sz}};height:{{d.sz}};transform:translate(-50%,-50%);border-radius:50%;background:#D62828;opacity:{{d.op}};border:2px solid #FFFFFF;box-sizing:border-box"></span></sc-for></div><div style="margin-top:5px;font-family:\'Archivo Narrow\',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#B3201F;line-height:1.2">Piros = dolgozik</div></div></sc-if>'
+_k = '<img src="{{x.pic}}" alt="{{x.alt}}" style="display:block;width:100%;height:100%;object-fit:cover">'
+assert b.count(_k) == 1
+b = b.replace(_k, _k + _ins)
+_h3 = '<h3 style="margin:0;font-family:\'Archivo\',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:clamp(28px,2.8vw,40px);line-height:0.98">{{x.n}}</h3>'
+assert b.count(_h3) == 1, b.count(_h3)
+b = b.replace(_h3, _h3 + '<sc-if value="{{x.hasMap}}" hint-placeholder-val="{{true}}"><p style="margin:0;display:flex;align-items:center;gap:8px;font-size:16px;line-height:1.4"><span aria-hidden="true" style="flex:0 0 auto;width:14px;height:14px;border-radius:50%;background:#D62828"></span><span><strong>Pirossal jelölve: {{x.mapTxt}}</strong> – ez dolgozik a legjobban. <span style="color:#5F5850">{{x.mapSec}}</span></span></p></sc-if>')
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))
