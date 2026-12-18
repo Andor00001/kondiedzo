@@ -369,6 +369,42 @@ rep("    const wPanel = x => {", """    const chatSend = txt => { const st = thi
       chatMods: [((Object.keys(s.chatEx || {}).length) ? Object.keys(s.chatEx).length + ' gyakorlat kivéve' : ''), (Object.keys(s.chatEq || {}).filter(k => s.chatEq[k] === dKey(TD)).length ? 'foglalt gép kihagyva' : ''), (s.easy === dKey(TD) ? 'könnyített nap' : '')].filter(Boolean).join(' · ') };
     const wPanel = x => {""")
 rep("...pgVals, ...progVals,", "...pgVals, ...progVals, ...chatVals,")
+# 2026-12-18: Mérés valódi adatokból (nem minta-előzményekből)
+rep("const setM = k => e => { const m = Object.assign({}, this.state.m); m[k] = e.target.value; this.setState({ m }); };",
+"""const setM = k => e => { const st = this.state, m = Object.assign({}, st.m), v = e.target.value; m[k] = v; const nd = new Date(), dk = nd.getFullYear() + '-' + (nd.getMonth() + 1) + '-' + nd.getDate();
+      const mh = Object.assign({}, st.mHist); mh[dk] = Object.assign({}, mh[dk], { [k]: v }); this.setState({ m, mHist: mh }); };
+    const MH = s.mHist || {}, MHK = Object.keys(MH).map(k => { const q = k.split('-'); return [k, new Date(+q[0], +q[1] - 1, +q[2])]; }).filter(a => !isNaN(a[1])).sort((a, b) => a[1] - b[1]);
+    const wkEnd = i => { const d = new Date(); d.setHours(23, 59, 59, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 6 - (7 - i) * 7); return d; };
+    const valAt = (f, end) => { let v = null; MHK.forEach(([k, d]) => { if (d <= end && num(MH[k][f])) v = num(MH[k][f]); }); return v; };
+    const mDays = f => MHK.filter(([k]) => num(MH[k][f])).length;""")
+rep("const ws = D.wHist.concat([kg || D.wHist[D.wHist.length - 1]]);",
+"""const wRaw = Array.from({ length: 8 }, (_, i) => valAt('suly', wkEnd(i))); if (kg) wRaw[7] = kg;
+    const wOk = mDays('suly') >= 2 && wRaw.filter(v => v != null).length >= 2;
+    const ws = wRaw.map(v => v == null ? (wRaw.find(x => x != null) || kg || 0) : v);""")
+rep("const wp = {}; ws.forEach((v, i) => { wp['p' + i] = { x: px(i), y: py(v), t: (i === 7 ? 'Most' : (7 - i) + ' hete') + ': ' + hu(v) + ' kg' }; });",
+    "const wp = {}; ws.forEach((v, i) => { wp['p' + i] = wRaw[i] == null ? { x: -40, y: -40, t: '' } : { x: px(i), y: py(v), t: (i === 7 ? 'Most' : (7 - i) + ' hete') + ': ' + hu(v) + ' kg' }; });")
+rep("{ l: 'Testsúly, 8 hét', v: sign(ws[7] - ws[0]) + ' kg', t: 'Az elmúlt nyolc hét változása.' }",
+    "{ l: 'Testsúly, 8 hét', v: wOk ? sign(ws[7] - wRaw.find(x => x != null)) + ' kg' : '–', t: wOk ? 'Az első mérésed óta (legfeljebb 8 hete).' : 'Két különböző napi mérés után számoljuk.' }")
+rep("const circ = D.circ.map(([k, n, a]) => { const b = num(s.m[k]);",
+    "const circ = D.circ.map(([k, n, a0]) => { const b = num(s.m[k]), fst = MHK.find(([kk, d]) => d >= wkEnd(0) - 7 * 864e5 && num(MH[kk][k])), tk = (() => { const t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); })(), a = fst && (mDays(k) >= 2 || (b && fst[0] !== tk)) ? num(MH[fst[0]][k]) : 0; if (!a) return { n, a: '', b: b ? hu(b, 0) + ' cm' : 'még nincs', wa: '0%', wb: (b / cmax * 100) + '%', diff: b ? 'első mérés' : '', arr: '', dot: b ? ' · ' : '' };")
+rep("const cmax = Math.max.apply(null, D.circ.map(c => Math.max(c[2], num(s.m[c[0]])))) * 1.08 || 1;",
+    "const cmax = Math.max.apply(null, D.circ.map(c => Math.max(num(s.m[c[0]]), ...MHK.map(([k]) => num(MH[k][c[0]]) || 0)))) * 1.08 || 1;")
+rep("const tAll = D.tHist.concat([doneToday ? 1 : 0]);",
+"""const tAll = Array.from({ length: 8 }, (_, i) => { const e = wkEnd(i), st0 = new Date(e); st0.setDate(st0.getDate() - 6); st0.setHours(0, 0, 0, 0);
+      return Object.keys(s.log || {}).filter(k => { const q = k.split('-'), d = new Date(+q[0], +q[1] - 1, +q[2]); return d >= st0 && d <= e; }).length + (i === 7 && doneToday && !(s.log || {})[dKey(TD)] ? 1 : 0); });""")
+rep("const kgw = kg || 75;", "const kgw = kg || (s.ft && s.ft.bw) || (s.sex === 'no' ? 65 : 80);")
+rep("wLast: hu(ws[7]) + ' kg',", "wLast: ws[7] ? hu(ws[7]) + ' kg' : '', wOk, wNo: !wOk, wNoTxt: mDays('suly') ? 'Az első mérésed megvan. A grafikon a második, másik napon beírt testsúly után jelenik meg.' : 'Írd be fent a testsúlyod. Ha hetente egyszer frissíted, itt látod a változást.',")
+rep("m: { suly: '80', mag: '180', derek: '88', mell: '102', felkar: '36', comb: '58' }", "m: {}, mHist: {}")
+# 2026-12-18: összefoglaló: kihagyott tétel, beírt súlyok
+rep("const minAll = todayRaw.reduce((a, x) => a + mins(x), 0), minDone = todayRaw.filter(isDone).reduce((a, x) => a + mins(x), 0);",
+    "const skipd = x => !!s.done['skip:' + x.id], didIt = x => isDone(x) && !skipd(x);\n    const minAll = todayRaw.reduce((a, x) => a + mins(x), 0), minDone = todayRaw.filter(didIt).reduce((a, x) => a + mins(x), 0);")
+rep("const kcal = Math.round(todayRaw.filter(isDone).reduce((a, x) => a + kcalOf(x), 0) / 5) * 5;", "const kcal = Math.round(todayRaw.filter(didIt).reduce((a, x) => a + kcalOf(x), 0) / 5) * 5;")
+rep("const sumItems = todayRaw.map((x, i) => { const on = isDone(x); return { n: x.n, dose: today[i].dose, st: on ? 'Kész' : 'Hátravan', kc: on ? 'kb. ' + Math.round(kcalOf(x)) + ' kcal' : '',",
+    "const sumItems = todayRaw.map((x, i) => { const on = isDone(x), sk = skipd(x); return { n: x.n, dose: today[i].dose, st: sk ? 'Kihagyva' : on ? 'Kész' : 'Hátravan', kc: on && !sk ? 'kb. ' + Math.round(kcalOf(x)) + ' kcal' : '',")
+rep("items: todayRaw.map(x => ({ n: x.n, e: D.eq[x.eq].n, d: x.time ? x.time : dose.sets + ' × ' + repsOf(x), ok: isDone(x) ? 1 : 0 })) });",
+    "items: todayRaw.map(x => { const wr = s.done['w:' + x.id] || [], hw = !!WSTEP[x.eq]; return { n: x.n, e: D.eq[x.eq].n, d: skipd(x) ? 'kihagyva' : x.time ? x.time : wr.length ? (wr.every(z => z.w === wr[0].w && z.r === wr[0].r) ? wr.length + ' × ' + wr[0].r + (hw ? ' · ' + (wr[0].w + '').replace('.', ',') + ' kg' : '') : hw ? wr.map(z => (z.w + '').replace('.', ',') + '×' + z.r).join(', ') + ' kg' : wr.map(z => z.r).join(', ') + ' ismétlés') : dose.sets + ' × ' + repsOf(x), ok: skipd(x) ? 2 : isDone(x) ? 1 : 0 }; }) });")
+rep("mark: it.ok ? '✓' : '–', st: it.ok ? 'Kész' : 'Kimaradt', op: it.ok ? '1' : '0.6'", "mark: it.ok === 1 ? '✓' : '–', st: it.ok === 2 ? 'Kihagyva' : it.ok ? 'Kész' : 'Kimaradt', op: it.ok === 1 ? '1' : '0.6'")
+rep("diff: b ? sign(b - a, 0) + ' cm' : '' }; });", "diff: b ? sign(b - a, 0) + ' cm' : '', arr: ' → ', dot: b ? ' · ' : '' }; });")
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

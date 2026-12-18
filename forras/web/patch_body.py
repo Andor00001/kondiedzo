@@ -216,5 +216,15 @@ b = b[:_i] + '\n' + open(R + 'wprog.html').read().strip() + '\n' + b[_i:]
 # 2026-12-18: bemelegítő sor gombjai
 _k2 = '<button type="button" onClick="{{x.pick}}" aria-pressed="{{x.pressed}}"'
 b = b.replace(_k2, '<sc-if value="{{x.isWB}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-wrap:wrap;gap:10px"><button type="button" onClick="{{x.wbGuide}}" style="min-height:56px;padding:0 22px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;background:#C4532D;color:#FFFFFF;border:0">{{x.wbGuideTxt}}</button><button type="button" onClick="{{x.wbSkip}}" style="min-height:56px;padding:0 20px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;background:transparent;color:#151311;border:2px solid #151311">Kihagyom ma</button></div></sc-if>\n' + _k2, 1)
+# 2026-12-18: Mérés valódi adatokból; lábléc
+_w0 = '<svg class="kd-chart" viewBox="0 0 640 250" role="img" aria-label="Testsúly'
+assert b.count(_w0) == 1
+_wi = b.index(_w0); _we = b.index('</svg>', _wi) + len('</svg>')
+b = b[:_wi] + '<sc-if value="{{wNo}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:16px;line-height:1.5">{{wNoTxt}}</p></sc-if><sc-if value="{{wOk}}" hint-placeholder-val="{{true}}">' + b[_wi:_we] + '</sc-if>' + b[_we:]
+b = b.replace('Centiméter, 8 hete és most.', 'Centiméter. Az első mérésed (legfeljebb 8 hete) és most.')
+b = b.replace('background:#8E877E"></span>8 hete</span>', 'background:#8E877E"></span>első mérés</span>')
+b = b.replace('Izomtérkép · kondiedzo.hu', 'Kondiedző · kondiedzo.hu')
+b = b.replace('<a href="adatvedelem.html">', '<a href="adatvedelem.html" style="display:inline-block;padding:12px 0;min-height:44px;box-sizing:border-box">')
+b = b.replace('{{c.a}} → <strong style="color:#151311">{{c.b}}</strong> · {{c.diff}}', '{{c.a}}{{c.arr}}<strong style="color:#151311">{{c.b}}</strong>{{c.dot}}{{c.diff}}')
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))

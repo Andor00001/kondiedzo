@@ -2,7 +2,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { screen: 'edzes', gym: 'oxy', sel: { mell: true, hat: true, comb: true, farizom: true }, goal: 'izom', days: 3, dur: 35, flags: {}, done: {}, finished: false,
-      calView: 'ho', day: new Date().getDate(), log: {}, m: { suly: '80', mag: '180', derek: '88', mell: '102', felkar: '36', comb: '58' }, art: '', cat: 'mind', upSent: false, upName: '', maker: 'var', unk: 'var', email: '',
+      calView: 'ho', day: new Date().getDate(), log: {}, m: {}, mHist: {}, art: '', cat: 'mind', upSent: false, upName: '', maker: 'var', unk: 'var', email: '',
       logged: false, loginOpen: false, gymOpen: false,
       sex: 'ferfi', age: '30', body: 'atl', profOpen: true, own: {}, myPhoto: '', photoName: '', ownAsk: false, anim: {}, gymRegName: '', gymRegWeb: '', gymRegCity: '', gymRegContact: '', gymMsg: '', gymBusy: false, places: [], ph: {}, newPlace: '', pend: '', sumPer: 'het', name: '', note: '', shareMsg: '',
       user: null, admin: false, mine: null, adm: null, asks: [], rg: {}, authStep: '', authMsg: '', authBusy: false, code: '', resendAt: 0, askMsg: '', gymTouched: false, catOpen: '' };
@@ -287,7 +287,8 @@ class Component extends DCLogic {
     const isDone = x => !!s.done[x.id];
     const nAll = todayRaw.length, nDone = todayRaw.filter(isDone).length;
     const str = todayRaw.filter(x => !x.time), strDone = str.filter(isDone);
-    const minAll = todayRaw.reduce((a, x) => a + mins(x), 0), minDone = todayRaw.filter(isDone).reduce((a, x) => a + mins(x), 0);
+    const skipd = x => !!s.done['skip:' + x.id], didIt = x => isDone(x) && !skipd(x);
+    const minAll = todayRaw.reduce((a, x) => a + mins(x), 0), minDone = todayRaw.filter(didIt).reduce((a, x) => a + mins(x), 0);
     const md = {}; strDone.forEach(x => [x.pri].concat(x.sec).forEach(id => { md[id] = 1; }));
     const sum = [{ l: 'Gyakorlat', v: nDone + ' / ' + nAll }, { l: 'Sorozat', v: strDone.length * dose.setsN + ' / ' + str.length * dose.setsN }, { l: 'Idő', v: minDone + ' / ' + minAll + ' perc' }];
     const muscTxt = Object.keys(md).length ? M.filter(x => md[x[0]]).map(x => x[1]).join(', ') : '–';
@@ -317,23 +318,31 @@ class Component extends DCLogic {
     /* ---- mérés ---- */
     const num = v => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) && n > 0 ? n : 0; };
     const kg = num(s.m.suly), cm = num(s.m.mag), der = num(s.m.derek);
-    const setM = k => e => { const m = Object.assign({}, this.state.m); m[k] = e.target.value; this.setState({ m }); };
+    const setM = k => e => { const st = this.state, m = Object.assign({}, st.m), v = e.target.value; m[k] = v; const nd = new Date(), dk = nd.getFullYear() + '-' + (nd.getMonth() + 1) + '-' + nd.getDate();
+      const mh = Object.assign({}, st.mHist); mh[dk] = Object.assign({}, mh[dk], { [k]: v }); this.setState({ m, mHist: mh }); };
+    const MH = s.mHist || {}, MHK = Object.keys(MH).map(k => { const q = k.split('-'); return [k, new Date(+q[0], +q[1] - 1, +q[2])]; }).filter(a => !isNaN(a[1])).sort((a, b) => a[1] - b[1]);
+    const wkEnd = i => { const d = new Date(); d.setHours(23, 59, 59, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + 6 - (7 - i) * 7); return d; };
+    const valAt = (f, end) => { let v = null; MHK.forEach(([k, d]) => { if (d <= end && num(MH[k][f])) v = num(MH[k][f]); }); return v; };
+    const mDays = f => MHK.filter(([k]) => num(MH[k][f])).length;
     const fields = D.fields.map(([k, l, u]) => ({ id: 'm-' + k, l, u, v: s.m[k], on: setM(k) }));
     const bmi = kg && cm ? kg / Math.pow(cm / 100, 2) : 0;
     const bmiCat = !bmi ? 'Add meg a súlyod és a magasságod.' : bmi < 18.5 ? 'Sovány tartomány' : bmi < 25 ? 'Normál tartomány' : bmi < 30 ? 'Túlsúly tartomány' : 'Elhízás tartomány';
     const whtr = der && cm ? der / cm : 0;
-    const ws = D.wHist.concat([kg || D.wHist[D.wHist.length - 1]]);
+    const wRaw = Array.from({ length: 8 }, (_, i) => valAt('suly', wkEnd(i))); if (kg) wRaw[7] = kg;
+    const wOk = mDays('suly') >= 2 && wRaw.filter(v => v != null).length >= 2;
+    const ws = wRaw.map(v => v == null ? (wRaw.find(x => x != null) || kg || 0) : v);
     const lo = Math.floor(Math.min.apply(null, ws) - 0.5), hi = Math.ceil(Math.max.apply(null, ws) + 0.5);
     const px = i => Math.round((48 + i * 568 / 7) * 10) / 10, py = v => Math.round((210 - (v - lo) / (hi - lo) * 190) * 10) / 10;
-    const wp = {}; ws.forEach((v, i) => { wp['p' + i] = { x: px(i), y: py(v), t: (i === 7 ? 'Most' : (7 - i) + ' hete') + ': ' + hu(v) + ' kg' }; });
+    const wp = {}; ws.forEach((v, i) => { wp['p' + i] = wRaw[i] == null ? { x: -40, y: -40, t: '' } : { x: px(i), y: py(v), t: (i === 7 ? 'Most' : (7 - i) + ' hete') + ': ' + hu(v) + ' kg' }; });
     const tiles = [
       { l: 'BMI', v: bmi ? hu(bmi) : '–', t: bmiCat + (bmi ? '. Izmos embernél félrevezető lehet.' : '') },
       { l: 'Derék–magasság arány', v: whtr ? hu(whtr, 2) : '–', t: '0,5 alatt szokás kedvezőnek tekinteni.' },
-      { l: 'Testsúly, 8 hét', v: sign(ws[7] - ws[0]) + ' kg', t: 'Az elmúlt nyolc hét változása.' }
+      { l: 'Testsúly, 8 hét', v: wOk ? sign(ws[7] - wRaw.find(x => x != null)) + ' kg' : '–', t: wOk ? 'Az első mérésed óta (legfeljebb 8 hete).' : 'Két különböző napi mérés után számoljuk.' }
     ];
-    const cmax = Math.max.apply(null, D.circ.map(c => Math.max(c[2], num(s.m[c[0]])))) * 1.08 || 1;
-    const circ = D.circ.map(([k, n, a]) => { const b = num(s.m[k]); return { n, a: a + ' cm', b: b ? hu(b, 0) + ' cm' : '–', wa: (a / cmax * 100) + '%', wb: (b / cmax * 100) + '%', diff: b ? sign(b - a, 0) + ' cm' : '' }; });
-    const tAll = D.tHist.concat([doneToday ? 1 : 0]);
+    const cmax = Math.max.apply(null, D.circ.map(c => Math.max(num(s.m[c[0]]), ...MHK.map(([k]) => num(MH[k][c[0]]) || 0)))) * 1.08 || 1;
+    const circ = D.circ.map(([k, n, a0]) => { const b = num(s.m[k]), fst = MHK.find(([kk, d]) => d >= wkEnd(0) - 7 * 864e5 && num(MH[kk][k])), tk = (() => { const t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); })(), a = fst && (mDays(k) >= 2 || (b && fst[0] !== tk)) ? num(MH[fst[0]][k]) : 0; if (!a) return { n, a: '', b: b ? hu(b, 0) + ' cm' : 'még nincs', wa: '0%', wb: (b / cmax * 100) + '%', diff: b ? 'első mérés' : '', arr: '', dot: b ? ' · ' : '' }; return { n, a: a + ' cm', b: b ? hu(b, 0) + ' cm' : '–', wa: (a / cmax * 100) + '%', wb: (b / cmax * 100) + '%', diff: b ? sign(b - a, 0) + ' cm' : '', arr: ' → ', dot: b ? ' · ' : '' }; });
+    const tAll = Array.from({ length: 8 }, (_, i) => { const e = wkEnd(i), st0 = new Date(e); st0.setDate(st0.getDate() - 6); st0.setHours(0, 0, 0, 0);
+      return Object.keys(s.log || {}).filter(k => { const q = k.split('-'), d = new Date(+q[0], +q[1] - 1, +q[2]); return d >= st0 && d <= e; }).length + (i === 7 && doneToday && !(s.log || {})[dKey(TD)] ? 1 : 0); });
     const tBars = tAll.map((v, i) => ({ v: String(v), h: Math.max(v / 4 * 100, 2) + '%', l: i === 7 ? 'ez a hét' : (7 - i) + '.', bg: i === 7 ? ACC : INK, tt: (i === 7 ? 'Ez a hét' : (7 - i) + ' hete') + ': ' + v + ' edzés' }));
     const load = ids.map(id => { let n = 0; WD.forEach((_, k) => { if (split(k).indexOf(id) >= 0) n += pickEx(split(k)).filter(x => x.pri === id).length * dose.setsN; }); return { n: mName(id), sets: n }; });
     const lmax = Math.max.apply(null, load.map(l => l.sets).concat([1]));
@@ -383,10 +392,10 @@ class Component extends DCLogic {
     const myAsks = (s.asks || []).map(a => { const ok = a.status === 'answered' && eqOk(a.answer_eq); return { img: a.photo_url, st: ok ? 'Megvan: ' + D.eq[a.answer_eq].n : 'Válaszra vár', canAdd: ok && canEdit && edEq.indexOf(a.answer_eq) < 0, add: () => putEq(a.answer_eq, a.photo_url), del: () => KB.dropAsk(a.id) }; });
 
     /* ---- összesítés: kalória, izomtérkép ---- */
-    const kgw = kg || 75;
+    const kgw = kg || (s.ft && s.ft.bw) || (s.sex === 'no' ? 65 : 80);
     const met = x => x.id === 'c1' ? 5.3 : 3.5;
     const kcalOf = x => (met(x) - 1) * kgw * mins(x) / 60;
-    const kcal = Math.round(todayRaw.filter(isDone).reduce((a, x) => a + kcalOf(x), 0) / 5) * 5;
+    const kcal = Math.round(todayRaw.filter(didIt).reduce((a, x) => a + kcalOf(x), 0) / 5) * 5;
     const score = {}; strDone.forEach(x => { score[x.pri] = (score[x.pri] || 0) + dose.setsN; x.sec.forEach(m => { score[m] = (score[m] || 0) + dose.setsN * 0.5; }); });
     const smax = Math.max.apply(null, Object.keys(score).map(k => score[k]).concat([0]));
     const lvl = id => { const v = score[id] || 0; return !v ? 0 : v >= 0.7 * smax ? 3 : v >= 0.35 * smax ? 2 : 1; };
@@ -400,7 +409,7 @@ class Component extends DCLogic {
       return out; };
     const lvNames = L => M.filter(m => lvl(m[0]) === L).map(m => m[1]).join(', ') || '–';
     const heatLegend = [{ c: HC[3], n: 'Erősen dolgozott', t: lvNames(3) }, { c: HC[2], n: 'Közepesen', t: lvNames(2) }, { c: HC[1], n: 'Alig', t: lvNames(1) }, { c: HC[0], n: 'Nem mozgott', t: lvNames(0) }];
-    const sumItems = todayRaw.map((x, i) => { const on = isDone(x); return { n: x.n, dose: today[i].dose, st: on ? 'Kész' : 'Hátravan', kc: on ? 'kb. ' + Math.round(kcalOf(x)) + ' kcal' : '', ck: on ? '#ECE7DE' : 'transparent', op: on ? '1' : '0.6' }; });
+    const sumItems = todayRaw.map((x, i) => { const on = isDone(x), sk = skipd(x); return { n: x.n, dose: today[i].dose, st: sk ? 'Kihagyva' : on ? 'Kész' : 'Hátravan', kc: on && !sk ? 'kb. ' + Math.round(kcalOf(x)) + ' kcal' : '', ck: on ? '#ECE7DE' : 'transparent', op: on ? '1' : '0.6' }; });
     const allDone = nAll > 0 && nDone === nAll;
 
     /* ---- profil, saját eszköz ---- */
@@ -418,7 +427,7 @@ class Component extends DCLogic {
     const onPhoto = e => { const f = e.target.files && e.target.files[0]; if (f) shrink(f, d => this.setState({ myPhoto: d, photoName: f.name, askMsg: '' })); };
 
     const rec = () => ({ p: gym.n, g: s.goal, min: minDone, kcal, sets: strDone.length * dose.setsN, n: nDone, all: nAll, sc: score,
-      items: todayRaw.map(x => ({ n: x.n, e: D.eq[x.eq].n, d: x.time ? x.time : dose.sets + ' × ' + repsOf(x), ok: isDone(x) ? 1 : 0 })) });
+      items: todayRaw.map(x => { const wr = s.done['w:' + x.id] || [], hw = !!WSTEP[x.eq]; return { n: x.n, e: D.eq[x.eq].n, d: skipd(x) ? 'kihagyva' : x.time ? x.time : wr.length ? (wr.every(z => z.w === wr[0].w && z.r === wr[0].r) ? wr.length + ' × ' + wr[0].r + (hw ? ' · ' + (wr[0].w + '').replace('.', ',') + ' kg' : '') : hw ? wr.map(z => (z.w + '').replace('.', ',') + '×' + z.r).join(', ') + ' kg' : wr.map(z => z.r).join(', ') + ' ismétlés') : dose.sets + ' × ' + repsOf(x), ok: skipd(x) ? 2 : isDone(x) ? 1 : 0 }; }) });
     const GN = { izom: 'izomépítés', fogy: 'fogyás', ero: 'erő', forma: 'formában maradás' };
     const t0 = new Date(YY, MO, TD), pk = k => { const a = k.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); };
     const inPer = d => { const df = Math.round((t0 - d) / 864e5); return s.sumPer === 'nap' ? df === 0 : s.sumPer === 'het' ? df >= 0 && df < 7 : s.sumPer === 'ho' ? d.getFullYear() === YY && d.getMonth() === MO : true; };
@@ -429,7 +438,7 @@ class Component extends DCLogic {
     const sumMusc = M.filter(m => sm.sc[m[0]]).map(m => ({ n: m[1], v: sm.sc[m[0]], s: hu(sm.sc[m[0]], 0) + ' sorozat', w: (sm.sc[m[0]] / scMax * 100) + '%' })).sort((a, b) => b.v - a.v);
     const dFull = d => (d.getFullYear() !== YY ? d.getFullYear() + '. ' : '') + MAB[d.getMonth()] + ' ' + d.getDate() + '., ' + DN[(d.getDay() + 6) % 7].toLowerCase();
     const sumDays = recs.map(o => ({ date: dFull(o.d), place: o.r.p || '', line: o.r.items.length ? o.r.n + ' / ' + o.r.all + ' gyakorlat · ' + o.r.min + ' perc · kb. ' + o.r.kcal + ' kcal' : 'Lezárt edzés, részletek nélkül',
-      items: o.r.items.map(it => ({ n: it.n, d: it.d, e: it.e, mark: it.ok ? '✓' : '–', st: it.ok ? 'Kész' : 'Kimaradt', op: it.ok ? '1' : '0.6' })) }));
+      items: o.r.items.map(it => ({ n: it.n, d: it.d, e: it.e, mark: it.ok === 1 ? '✓' : '–', st: it.ok === 2 ? 'Kihagyva' : it.ok ? 'Kész' : 'Kimaradt', op: it.ok === 1 ? '1' : '0.6' })) }));
     const perN = { nap: 'ma', het: 'az elmúlt 7 nap', ho: MNS[MO], mind: 'minden edzés' }[s.sumPer];
     const profLine = (s.sex === 'no' ? 'Nő' : 'Férfi') + ' · ' + ageN + ' év · cél: ' + GN[s.goal] + (kg ? ' · ' + s.m.suly + ' kg' : '');
     const sumLine = 'Edzés: ' + recs.length + ' · Idő: ' + sm.min + ' perc · Sorozat: ' + sm.sets + ' · kb. ' + sm.kcal + ' kcal';
@@ -492,7 +501,7 @@ class Component extends DCLogic {
       selTitle: MCap + ' ' + s.day + '., ' + DN[wd(s.day) - 1].toLowerCase(), selStatus: ST[selSt].t + (selSt !== 'pihen' ? ' · ' + focusFor(s.day) : ''), selItems, selHas: selItems.length > 0, selRest: selItems.length === 0,
       calStats: [{ l: 'Kész', v: String(cK) }, { l: 'Kimaradt', v: String(cM) }, { l: 'Hátravan', v: String(cT) }],
       legA: 'A nap: ' + (split(0).map(mName).join(', ') || '–'), legB: 'B nap: ' + split(1).map(mName).join(', '), hasB: ids.length >= 3, ramp: D.ramp,
-      fields, tiles, wPts: ws.map((v, i) => px(i) + ',' + py(v)).join(' '), wp, wHi: hi + ' kg', wLo: lo + ' kg', wLast: hu(ws[7]) + ' kg', wLastY: Math.max(py(ws[7]) - 14, 14),
+      fields, tiles, wPts: ws.map((v, i) => px(i) + ',' + py(v)).join(' '), wp, wHi: hi + ' kg', wLo: lo + ' kg', wLast: ws[7] ? hu(ws[7]) + ' kg' : '', wOk, wNo: !wOk, wNoTxt: mDays('suly') ? 'Az első mérésed megvan. A grafikon a második, másik napon beírt testsúly után jelenik meg.' : 'Írd be fent a testsúlyod. Ha hetente egyszer frissíted, itt látod a változást.', wLastY: Math.max(py(ws[7]) - 14, 14),
       bmiPos: Math.min(Math.max((bmi - 15) / 25 * 100, 0), 100) + '%', bmiTxt: bmi ? hu(bmi) : '–', hasBmi: bmi > 0, circ, tBars, loadRows, hasLoad: loadRows.length > 0,
       foodTiles, foodLead: F.lead, fatNote: s.goal === 'fogy' || !!s.sel.has, supps: D.supps, meals: D.meals,
       cats: opts([['mind', 'Mind'], ['izom', 'Izomépítés'], ['fogy', 'Fogyás']], 'cat'), lead: arts[0], restArts: arts.slice(1), isArtList: !cur, isArt: !!cur, art: cur ? mkArt(cur) : mkArt(D.arts[0]), artBack: set({ art: '' }),

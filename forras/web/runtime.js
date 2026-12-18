@@ -1,7 +1,7 @@
 /* Kondiedző – kis sablon-futtató: a tervező vászon x-dc sablonját rajzolja ki böngészőben */
 (function () {
   var root, tpl, comp, queued = false, lastScreen = null;
-  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched', 'wlog', 'wd', 'sugNo', 'sugOk', 'remDays', 'remHour', 'ft', 'ftSkip', 'prog', 'chat', 'chatEx', 'chatEq', 'easy'];
+  var SAVE = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'profOpen', 'own', 'email', 'log', 'done', 'finished', 'doneDate', 'anim', 'calView', 'places', 'name', 'note', 'sumPer', 'rg', 'gymTouched', 'wlog', 'wd', 'sugNo', 'sugOk', 'remDays', 'remHour', 'ft', 'ftSkip', 'prog', 'chat', 'chatEx', 'chatEq', 'easy', 'mHist'];
   var KEY = 'kondiedzo.v1', KEYPH = 'kondiedzo.ph', lastPh = '';
   var SCREENS = ['edzes', 'naptar', 'osszefoglalo', 'meres', 'etkezes', 'cikkek', 'gepek', 'utmutato'];
   function today() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
@@ -40,7 +40,10 @@
     out.appendChild(el);
   }
   function keyOf(el) { return el && (el.id || el.getAttribute('aria-label') || el.getAttribute('name')); }
+  var curDay = null;
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && curDay && curDay !== today()) render(); });
   function render() {
+    if (curDay && curDay !== today()) { comp.state.done = {}; comp.state.finished = false; } curDay = today();
     var s = comp.state;
     if (s.screen !== lastScreen) { if (lastScreen !== null) window.scrollTo(0, 0); lastScreen = s.screen; if (location.hash.slice(1) !== s.screen) history.replaceState(null, '', '#' + s.screen); }
     var act = document.activeElement, k = keyOf(act), sel = null;
@@ -57,7 +60,7 @@
     try { var p = JSON.stringify(comp.state.ph || {}); if (p !== lastPh) { lastPh = p; localStorage.setItem(KEYPH, p); } } catch (e) {}
     if (window.KB && window.KB.on) window.KB.push(comp.state);
   }
-  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return; if (o.doneDate !== today()) { o.done = {}; o.finished = false; } delete o.doneDate; delete o.logged; Object.assign(comp.state, o); } catch (e) {}
+  function load() { try { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return; if (o.doneDate !== today()) { o.done = {}; o.finished = false; } if (o.m && o.m.suly === '80' && o.m.mag === '180' && o.m.derek === '88' && o.m.mell === '102' && o.m.felkar === '36' && o.m.comb === '58' && !o.mHist) o.m = {}; delete o.doneDate; delete o.logged; Object.assign(comp.state, o); } catch (e) {}
     try { var p = localStorage.getItem(KEYPH); if (p) { comp.state.ph = JSON.parse(p) || {}; lastPh = p; } } catch (e) {} }
   window.addEventListener('DOMContentLoaded', function () {
     root = document.getElementById('app');

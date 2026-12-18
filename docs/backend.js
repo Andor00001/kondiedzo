@@ -2,7 +2,7 @@
 (function () {
   var CFG = window.__KB_CFG || null, sb = null, uid = '', pushT = null, lastPush = '', busyPh = false;
   var KB = window.KB = { on: !!(CFG && CFG.url && CFG.key && window.supabase), google: !!(CFG && CFG.google && CFG.googleClient), requireLogin: !!(CFG && CFG.requireLogin) };
-  var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log', 'wlog', 'sugNo', 'sugOk', 'ft', 'ftSkip', 'prog', 'chatEx'];
+  var SYNC = ['gym', 'sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'places', 'ph', 'name', 'note', 'log', 'wlog', 'sugNo', 'sugOk', 'ft', 'ftSkip', 'prog', 'chatEx', 'mHist'];
   function app() { return window.__kd; }
   function set(o) { var a = app(); if (a) a.setState(o); }
   function hu(e) {
@@ -75,7 +75,13 @@
       else set({ authBusy: false, authMsg: '', loginOpen: false });
     });
   }
-  KB.out = function () { sb.auth.signOut().then(function () { set({ loginOpen: false }); }); };
+  KB.out = function () {
+    var done = function () { sb.auth.signOut().then(function () { set({ loginOpen: false, remOn: false, progPics: [] }); }); };
+    if (!KB.pushOk() || !uid) { done(); return; }
+    navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) {
+      if (!sub) return; return sb.from('push_subs').delete().eq('endpoint', sub.endpoint).then(function () { return sub.unsubscribe(); });
+    }).then(done, done);
+  };
 
   /* ---- saját adatok mentése a fiókba ---- */
   function pack(s) { var o = {}; SYNC.forEach(function (k) { o[k] = s[k]; }); var ph = {}; Object.keys(s.ph || {}).forEach(function (k) { if (String(s.ph[k]).indexOf('data:') !== 0) ph[k] = s.ph[k]; }); o.ph = ph; return o; }
@@ -104,7 +110,7 @@
       ['sel', 'goal', 'days', 'dur', 'flags', 'm', 'sex', 'age', 'body', 'own', 'name', 'note', 'ft', 'ftSkip', 'prog'].forEach(function (k) { if (d[k] != null) o[k] = d[k]; });
       o.log = Object.assign({}, d.log || {}, s.log || {});
       var wl = {}; [d.wlog || {}, s.wlog || {}].forEach(function (src) { Object.keys(src).forEach(function (id) { var m = {}; (wl[id] || []).concat(src[id] || []).forEach(function (e) { if (e && e.d) m[e.d] = e; }); wl[id] = Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { var p = function (x) { var q = x.d.split('-'); return +q[0] * 10000 + +q[1] * 100 + +q[2]; }; return p(a) - p(b); }).slice(-30); }); });
-      o.wlog = wl; o.sugNo = Object.assign({}, d.sugNo || {}, s.sugNo || {}); o.sugOk = Object.assign({}, d.sugOk || {}, s.sugOk || {});
+      o.mHist = Object.assign({}, d.mHist || {}, s.mHist || {}); o.chatEx = Object.assign({}, d.chatEx || {}, s.chatEx || {}); o.wlog = wl; o.sugNo = Object.assign({}, d.sugNo || {}, s.sugNo || {}); o.sugOk = Object.assign({}, d.sugOk || {}, s.sugOk || {});
       var ids = {}; o.places = (d.places || []).concat(s.places || []).filter(function (p) { if (!p || ids[p.id]) return false; ids[p.id] = 1; return true; });
       o.ph = Object.assign({}, d.ph || {}, s.ph || {});
       if (d.gym && !s.gymTouched) o.gym = d.gym;
@@ -163,6 +169,7 @@
       });
     }).catch(function () { set({ progMsg: 'A fotókat most nem sikerült betölteni.' }); });
   };
+  setInterval(function () { if (uid && document.visibilityState === 'visible' && (app() && (app().state.progPics || []).length)) KB.progLoad(); }, 50 * 60 * 1000);
   KB.progUp = function (dataUrl) {
     if (!uid) { set({ progMsg: 'Lépj be, és a fotók a privát tárhelyedre kerülnek.' }); return; }
     var d = new Date(), day = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
