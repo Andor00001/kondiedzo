@@ -138,6 +138,28 @@ class Component extends DCLogic {
       ftQuit: () => this.setState({ ftOpen: false, ftSkip: !this.state.ft || !this.state.ft.done ? true : this.state.ftSkip }),
       ftList: ftExs.map(x => ({ n: x.n, eq: D.eq[x.eq].n, w: fmtW(ftStart(x)) + (x.eq === 'sulyzo' ? ' / kéz' : '') })), hasFtList: ftExs.length > 0,
       ftClose: () => this.setState({ ftOpen: false }) };
+    const SKEY = k => { const q = k.split('-'); return +q[0] * 10000 + +q[1] * 100 + +q[2]; };
+    const EXI = {}; D.ex.forEach(x => { EXI[x.id] = x; });
+    const lvlOf = v => v >= 65 ? 'Haladó' : v >= 40 ? 'Középhaladó' : 'Kezdő';
+    const ptsOf = (x, e) => { const r = FTR[x.eq], W = WSTEP[x.eq], bw = ft.bw || bwDef; if (!e || !e.s || !e.s.length) return 0;
+      if (W && r) { const best = Math.max.apply(null, e.s.map(z => z.w * (1 + z.r / 30))), sx = s.sex === 'no' ? (r[1] === 'u' ? 0.8 : r[1] === 'l' ? 0.9 : 1) : 1;
+        return Math.min(100, Math.round(best / (bw * r[0] * (1 + 10 / 30) * sx) * 50)); }
+      return Math.min(100, Math.round(Math.max.apply(null, e.s.map(z => z.r)) / ((e.top || 12) * 1.25) * 50)); };
+    const scoreAt = lim => { const mus = {}; Object.keys(wlog).forEach(id => { const x = EXI[id]; if (!x) return; const h = (wlog[id] || []).filter(e => !lim || SKEY(e.d) <= lim); if (!h.length) return;
+        const v = ptsOf(x, h[h.length - 1]); if (v > (mus[x.pri] || 0)) mus[x.pri] = v; });
+      const ks = Object.keys(mus); return { mus, tot: ks.length ? Math.round(ks.reduce((a, k) => a + mus[k], 0) / ks.length) : 0 }; };
+    const sDates = Array.from(new Set([].concat.apply([], Object.keys(wlog).map(id => (wlog[id] || []).map(e => e.d))))).sort((a, b) => SKEY(a) - SKEY(b));
+    const strOk = sDates.length >= 3, sNow = strOk ? scoreAt(0) : { mus: {}, tot: 0 };
+    const sHist = sDates.slice(-12).map(d => ({ d, v: scoreAt(SKEY(d)).tot }));
+    const spx = i => sHist.length < 2 ? 616 : Math.round(48 + i * (568 / (sHist.length - 1))), spy = v => Math.round(210 - v / 100 * 190);
+    const sDl = d => { const q = d.split('-'); return MNS[+q[1] - 1].slice(0, 3) + '. ' + q[2] + '.'; };
+    const strVals = { strOk, strWait: !strOk, strWaitTxt: 'Az erőpontszám 3 naplózott edzés után jelenik meg. Eddig: ' + sDates.length + '. Elég, ha a gépeknél beírod a súlyt és az ismétlést.',
+      strTot: String(sNow.tot), strLvl: lvlOf(sNow.tot),
+      strRows: Object.keys(sNow.mus).sort((a, b) => sNow.mus[b] - sNow.mus[a]).map(k => { const v = sNow.mus[k]; return { n: mName(k), v: v + ' pont · ' + lvlOf(v), w: Math.max(4, v) + '%', bg: v >= 65 ? '#151311' : v >= 40 ? '#5F5850' : '#B5AC9F' }; }),
+      strPts: sHist.map((p, i) => spx(i) + ',' + spy(p.v)).join(' '), strLastX: spx(sHist.length - 1), strLastY: sHist.length ? spy(sHist[sHist.length - 1].v) : 210,
+      strLastLY: sHist.length ? Math.max(spy(sHist[sHist.length - 1].v) - 14, 14) : 14, strFirst: sHist.length ? sDl(sHist[0].d) : '', strLast: sHist.length ? sDl(sHist[sHist.length - 1].d) : '',
+      strY40: spy(40), strY65: spy(65), strY40t: spy(40) - 6, strY65t: spy(65) - 6,
+      strNote: 'A pontszám a legjobb sorozataidból becsült erőt veti össze a testsúlyoddal. Tájékoztató szám, nem orvosi vagy edzői minősítés.' };
     const pdK = k => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(k); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
     const wkOf = dt => { const x = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
     const keyOf = dt => dt.getFullYear() + '-' + (dt.getMonth() + 1) + '-' + dt.getDate();
@@ -391,7 +413,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),

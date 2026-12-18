@@ -1,0 +1,16 @@
+<div style="flex:1 1 100%;min-width:0;box-sizing:border-box;background:#FBF8F3;border:1px solid #CFC7BA;padding:24px;display:flex;flex-direction:column;gap:16px">
+<div><h3 style="margin:0;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px">Erőpontszám</h3><p style="margin:4px 0 0;font-size:14px;color:#5F5850">0–100 pont, a naplózott sorozataidból.</p></div>
+<sc-if value="{{strWait}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:16px;line-height:1.5">{{strWaitTxt}}</p></sc-if>
+<sc-if value="{{strOk}}" hint-placeholder-val="{{true}}"><div style="display:flex;flex-wrap:wrap;gap:24px 40px">
+<div style="flex:0 1 260px;min-width:0"><div style="font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;font-size:72px;line-height:1">{{strTot}}</div><p style="margin:4px 0 0;font-family:'Archivo Narrow',sans-serif;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;font-size:14px;color:#9C3F20">Összesen · {{strLvl}}</p>
+<div style="display:flex;flex-direction:column;gap:12px;margin-top:20px"><sc-for list="{{strRows}}" as="r" hint-placeholder-count="4"><div><div style="display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:6px"><strong>{{r.n}}</strong><span>{{r.v}}</span></div><div style="height:10px;background:#E2DBCF"><div title="{{r.v}}" style="height:10px;width:{{r.w}};background:{{r.bg}}"></div></div></div></sc-for></div></div>
+<div style="flex:1 1 420px;min-width:0"><svg class="kd-chart" viewBox="0 0 640 250" role="img" aria-label="Erőpontszám alakulása edzésről edzésre, vonaldiagram" style="width:100%;height:auto;display:block;font-family:'Archivo',sans-serif">
+<line x1="48" y1="{{strY65}}" x2="616" y2="{{strY65}}" stroke="#E2DBCF" stroke-width="1"></line><line x1="48" y1="{{strY40}}" x2="616" y2="{{strY40}}" stroke="#E2DBCF" stroke-width="1"></line><line x1="48" y1="210" x2="616" y2="210" stroke="#8E877E" stroke-width="1"></line>
+<text x="52" y="{{strY65t}}" font-size="12" fill="#5F5850">Haladó 65+</text><text x="52" y="{{strY40t}}" font-size="12" fill="#5F5850">Középhaladó 40+</text>
+<text x="40" y="24" text-anchor="end" font-size="12" fill="#5F5850">100</text><text x="40" y="214" text-anchor="end" font-size="12" fill="#5F5850">0</text>
+<polyline points="{{strPts}}" fill="none" stroke="#151311" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+<circle cx="{{strLastX}}" cy="{{strLastY}}" r="6" fill="#C4532D" stroke="#FBF8F3" stroke-width="2"></circle>
+<text x="616" y="{{strLastLY}}" text-anchor="end" font-size="15" font-weight="700" fill="#151311">{{strTot}}</text>
+<text x="48" y="236" font-size="12" fill="#5F5850">{{strFirst}}</text><text x="616" y="236" text-anchor="end" font-size="12" fill="#5F5850">{{strLast}}</text></svg></div>
+</div><p style="margin:0;font-size:13px;line-height:1.45;color:#5F5850">{{strNote}}</p></sc-if>
+</div>

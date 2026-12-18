@@ -12,3 +12,5 @@ nav[aria-label="Fő"] button{flex:none;white-space:nowrap}
 header>div>div:last-child{margin-left:auto}
 header>div>div:first-child{flex:1 1 0;min-width:0}
 }
+
+@media (max-width:600px){.kd-chart text{font-size:24px}.kd-chart text[font-weight="700"]{font-size:30px}.kd-chart polyline{stroke-width:4}.kd-chart text[x="40"]{text-anchor:start;transform:translate(12px,-10px)}}
