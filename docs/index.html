@@ -62,7 +62,8 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 <div style="min-height:100vh;display:flex;flex-direction:column;background:#F3EFE8;color:#151311;font-family:'Archivo',sans-serif"><header style="background-color:#0E0D0C;background-image:linear-gradient(90deg,rgba(14,13,12,0.78) 0%,rgba(14,13,12,0.45) 55%,rgba(14,13,12,0.2) 100%),url(img/hero.jpg?v=25cd2ea9);background-size:cover;background-position:center 35%;color:#ECE7DE;position:relative;z-index:5;text-shadow:0 1px 2px rgba(0,0,0,0.5)"><div style="max-width:1320px;margin:0 auto;padding-left:24px;padding-right:24px;padding-top:8px;padding-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px">
 <div style="position:relative"><button type="button" onClick="{{togGym}}" aria-expanded="{{gymExp}}" style="min-height:48px;padding:0;background:transparent;border:0;color:#FFFFFF;font-family:'Archivo',sans-serif;font-stretch:78%;font-weight:800;text-transform:uppercase;letter-spacing:-0.01em;font-size:24px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;text-align:left"><span style="font-family:'Archivo Narrow',sans-serif;font-stretch:100%;font-size:14px;font-weight:600;letter-spacing:0.14em;color:#D8D2C8">{{placeLab}}</span>{{gymName}}<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
 <sc-if value="{{gymOpen}}" hint-placeholder-val="{{false}}"><div style="position:absolute;top:100%;z-index:10;box-sizing:border-box;background:#F3EFE8;color:#151311;border:1.5px solid #151311;padding:10px;display:flex;flex-direction:column;gap:6px;left:0;min-width:300px"><sc-for list="{{gymMenu}}" as="g" hint-placeholder-count="2"><button type="button" onClick="{{g.pick}}" style="min-height:44px;padding:0 12px;text-align:left;border:0;font:inherit;font-size:16px;font-weight:600;cursor:pointer;background:{{g.bg}};color:{{g.fg}}">{{g.n}}</button></sc-for><button type="button" onClick="{{goGepek}}" style="min-height:44px;padding:0 12px;text-align:left;border:0;font:inherit;font-size:16px;font-weight:600;cursor:pointer;background:transparent;color:#151311;text-decoration:underline;font-weight:500">Helyek és gépek</button></div></sc-if></div>
-<nav aria-label="Fő" style="display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="7"><button type="button" onClick="{{t.go}}" aria-current="{{t.cur}}" style="min-height:44px;padding:0 14px;background:transparent;border:0;border-bottom:3px solid {{t.bd}};color:{{t.fg}};font:inherit;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">{{t.n}}</button></sc-for></nav>
+<nav aria-label="Fő" style="display:flex;flex-wrap:wrap;gap:2px;flex:1 1 auto"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="7"><button type="button" onClick="{{t.go}}" aria-current="{{t.cur}}" style="min-height:44px;padding:0 14px;background:transparent;border:0;border-bottom:3px solid {{t.bd}};color:{{t.fg}};font:inherit;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">{{t.n}}</button></sc-for><sc-if value="{{hasSub}}"><button type="button" id="kd-sub-tab" onClick="{{openSub}}" style="min-height:44px;padding:0 14px;background:transparent;border:0;border-bottom:3px solid transparent;color:#E9B49C;font:inherit;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">{{subTxt}}</button></sc-if></nav>
+<sc-if value="{{hasSub}}" hint-placeholder-val="{{true}}"><button type="button" id="kd-sub-btn" onClick="{{openSub}}" style="min-height:44px;padding:0 14px;display:inline-flex;align-items:center;background:rgba(14,13,12,0.35);color:#ECE7DE;border:1px solid #6B645C;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">{{subTxt}}</button></sc-if>
 <div style="position:relative">
 <sc-if value="{{notLogged}}" hint-placeholder-val="{{true}}"><button type="button" onClick="{{togLogin}}" aria-expanded="{{loginExp}}" style="min-height:52px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;min-height:44px;padding:0 20px;background:#C4532D;color:#FFFFFF;border:0">Belépés</button></sc-if>
 <sc-if value="{{logged}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{togLogin}}" aria-expanded="{{loginExp}}" style="min-height:52px;padding:0 26px;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;text-decoration:none;min-height:44px;padding:0 16px;background:transparent;color:#ECE7DE;border:1px solid #6B645C">Fiókom<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 5l5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button></sc-if>
@@ -86,6 +87,7 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 </sc-if>
 <sc-if value="{{logged}}"><div style="display:flex;flex-direction:column;gap:4px;padding:6px"><p style="margin:0;font-size:15px;overflow-wrap:anywhere">{{userMail}}</p><button type="button" onClick="{{goOsszef}}" style="min-height:44px;background:transparent;border:0;padding:0;font:inherit;font-size:15px;text-decoration:underline;color:#151311;cursor:pointer;text-align:left">Összefoglalóim</button><button type="button" onClick="{{logout}}" style="min-height:44px;background:transparent;border:0;padding:0;font:inherit;font-size:15px;text-decoration:underline;color:#151311;cursor:pointer;text-align:left">Kilépés</button></div></sc-if>
 </sc-if>
+<sc-if value="{{hasSub}}"><button type="button" onClick="{{openSub}}" style="min-height:44px;margin:4px 6px 0;padding:8px 0 0;background:transparent;border:0;border-top:1px solid #C9C1B4;font:inherit;font-size:15px;font-weight:600;text-decoration:underline;color:#151311;cursor:pointer;text-align:left">Előfizetés és kupon</button></sc-if>
 </div></sc-if></div>
 </div></header><sc-if value="{{isEdzes}}" hint-placeholder-val="{{true}}">
 <section style="background:#E9E3D8"><div style="max-width:1320px;margin:0 auto;padding-left:24px;padding-right:24px;padding-top:16px;padding-bottom:16px">
@@ -532,13 +534,14 @@ header>div>div:first-child{flex:1 1 0;min-width:0}
 </script>
 
 <noscript>A Kondiedző működéséhez engedélyezd a JavaScriptet.</noscript>
-<script src="data.js?v=0acf9a75"></script>
+<script src="data.js?v=7cc1fdd4"></script>
 <script src="supabase.js?v=2"></script>
-<script src="config.js?v=0acf9a75"></script>
-<script src="backend.js?v=0acf9a75"></script>
-<script src="timer.js?v=0acf9a75"></script>
-<script src="coach.js?v=0acf9a75"></script>
-<script src="runtime.js?v=0acf9a75"></script>
-<script src="logic.js?v=0acf9a75"></script>
+<script src="config.js?v=7cc1fdd4"></script>
+<script src="backend.js?v=7cc1fdd4"></script>
+<script src="sub.js?v=7cc1fdd4"></script>
+<script src="timer.js?v=7cc1fdd4"></script>
+<script src="coach.js?v=7cc1fdd4"></script>
+<script src="runtime.js?v=7cc1fdd4"></script>
+<script src="logic.js?v=7cc1fdd4"></script>
 </body>
 </html>

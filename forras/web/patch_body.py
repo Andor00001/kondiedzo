@@ -239,5 +239,17 @@ b = b.replace(_h3, _h3 + '<sc-if value="{{x.hasMap}}" hint-placeholder-val="{{tr
 _lz = '<button type="button" onClick="{{finish}}" style="min-height:44px;background:transparent;border:0;padding:0;font:inherit;font-size:15px;text-decoration:underline;color:#ECE7DE;cursor:pointer">Lezárom így</button>'
 if b.count(_lz) == 1 and '{{canLeft}}' not in b:
     b = b.replace(_lz, '<sc-if value="{{canLeft}}" hint-placeholder-val="{{true}}">' + _lz + '</sc-if>')
+# 2026-12-20: Előfizetés gomb a fejlécben (asztalon), a fülsor végén (telefonon) és a belépő menü alján
+_ne = '</sc-for></nav>\n<div style="position:relative">\n<sc-if value="{{notLogged}}"'
+_tl = '\n</div></sc-if></div>\n</div></header>'
+if '{{openSub}}' not in b:
+    if b.count(_ne) == 1 and b.count(_tl) == 1:
+        _tab = '<sc-if value="{{hasSub}}"><button type="button" id="kd-sub-tab" onClick="{{openSub}}" style="min-height:44px;padding:0 14px;background:transparent;border:0;border-bottom:3px solid transparent;color:#E9B49C;font:inherit;font-size:14px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">{{subTxt}}</button></sc-if>'
+        _btn = '<sc-if value="{{hasSub}}" hint-placeholder-val="{{true}}"><button type="button" id="kd-sub-btn" onClick="{{openSub}}" style="min-height:44px;padding:0 14px;display:inline-flex;align-items:center;background:rgba(14,13,12,0.35);color:#ECE7DE;border:1px solid #6B645C;font:inherit;font-weight:700;font-size:14px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer">{{subTxt}}</button></sc-if>\n'
+        _men = '\n<sc-if value="{{hasSub}}"><button type="button" onClick="{{openSub}}" style="min-height:44px;margin:4px 6px 0;padding:8px 0 0;background:transparent;border:0;border-top:1px solid #C9C1B4;font:inherit;font-size:15px;font-weight:600;text-decoration:underline;color:#151311;cursor:pointer;text-align:left">Előfizetés és kupon</button></sc-if>'
+        b = b.replace(_ne, '</sc-for>' + _tab + '</nav>\n' + _btn + '<div style="position:relative">\n<sc-if value="{{notLogged}}"')
+        b = b.replace(_tl, _men + _tl)
+    else:
+        print('FIGYELEM: az Előfizetés gomb helye nem található')
 open(R + 'body.html', 'w').write(b)
 print('body ok', len(b))

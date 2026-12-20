@@ -265,6 +265,7 @@
   KB.start = function () {
     if (!KB.on) return;
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { flowType: 'pkce', persistSession: true, detectSessionInUrl: true } });
+    KB.client = sb;
     sb.auth.onAuthStateChange(function (ev, session) { setTimeout(function () { onUser(session && session.user); }, 0); });
     KB.loadGyms();
     finishGoogle();

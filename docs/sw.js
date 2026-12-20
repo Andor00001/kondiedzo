@@ -1,5 +1,5 @@
-const C = 'kondiedzo-0acf9a75';
-const PRE = ["./", "index.html", "data.js?v=0acf9a75", "supabase.js?v=2", "config.js?v=0acf9a75", "backend.js?v=0acf9a75", "timer.js?v=0acf9a75", "coach.js?v=0acf9a75", "runtime.js?v=0acf9a75", "logic.js?v=0acf9a75", "manifest.webmanifest", "img/bodyb.jpg?v=8c3da448", "img/bodyf.jpg?v=5a91f20a", "img/f_back.jpg?v=c2af0ee0", "img/f_front.jpg?v=7f9c8a14", "img/f_telt.jpg?v=03e4377a", "img/f_vekony.jpg?v=f2e73142", "img/gym1.jpg?v=4c3ba4fb", "img/hero.jpg?v=25cd2ea9", "img/m_telt.jpg?v=efaa83c1", "img/m_vekony.jpg?v=1c509af3"];
+const C = 'kondiedzo-7cc1fdd4';
+const PRE = ["./", "index.html", "data.js?v=7cc1fdd4", "supabase.js?v=2", "config.js?v=7cc1fdd4", "backend.js?v=7cc1fdd4", "sub.js?v=7cc1fdd4", "timer.js?v=7cc1fdd4", "coach.js?v=7cc1fdd4", "runtime.js?v=7cc1fdd4", "logic.js?v=7cc1fdd4", "manifest.webmanifest", "img/bodyb.jpg?v=8c3da448", "img/bodyf.jpg?v=5a91f20a", "img/f_back.jpg?v=c2af0ee0", "img/f_front.jpg?v=7f9c8a14", "img/f_telt.jpg?v=03e4377a", "img/f_vekony.jpg?v=f2e73142", "img/gym1.jpg?v=4c3ba4fb", "img/hero.jpg?v=25cd2ea9", "img/m_telt.jpg?v=efaa83c1", "img/m_vekony.jpg?v=1c509af3"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(PRE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
