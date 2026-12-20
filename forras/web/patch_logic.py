@@ -417,6 +417,15 @@ if _old in s:
     s = s.replace(_old, "showLeft: !allDone && !doneToday, canLeft: todayRaw.some(x => !x.isWB && didIt(x)), leftTxt: todayRaw.some(x => !x.isWB && didIt(x)) ? 'Még ' + (nAll - nDone) + ' gyakorlat van hátra.' : 'Még egy gyakorlat sincs kész. Ha megvan az első, le tudod zárni a napot.', finish: () => { if (!todayRaw.some(x => !x.isWB && didIt(x))) return; this.setState({ finished: true, day: TD, log: Object.assign({}, this.state.log, { [dKey(TD)]: rec() }) }); },")
 else:
     print('FIGYELEM: a lezárás-javítás helye nem található')
+# 2026-12-20: előfizetés és kuponok (sub.js) bekötése
+_a1 = "const KB = window.KB || { on: false }, isIn = KB.on && !!s.user, GY = Object.assign({}, D.gyms, s.rg || {}), places = s.places || [];"
+_a2 = "togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }),"
+if 'KSub.sync' not in s:
+    if s.count(_a1) == 1 and s.count(_a2) == 1:
+        s = s.replace(_a1, _a1 + "\n    if (window.KSub) window.KSub.sync(s);")
+        s = s.replace(_a2, _a2 + " hasSub: !!window.KSub && window.KSub.visible(), subTxt: window.KSub ? window.KSub.label(s) : 'Előfizetés', openSub: () => { if (window.KSub) window.KSub.open(); },")
+    else:
+        print('FIGYELEM: az előfizetés bekötésének helye nem található')
 s = s.replace('__DATA__', 'window.__DATA').replace('__START__', 'edzes')
 open(R + 'web/logic.js', 'w').write(s + '\nwindow.Component = Component;\n')
 print('logic ok', len(s))

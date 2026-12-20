@@ -16,6 +16,7 @@ class Component extends DCLogic {
     const sign = (n, d) => (n > 0 ? '+' : n < 0 ? '−' : '') + hu(Math.abs(n), d);
     const M = D.muscles, mName = id => (M.find(x => x[0] === id) || ['', 'Keringés'])[1];
     const KB = window.KB || { on: false }, isIn = KB.on && !!s.user, GY = Object.assign({}, D.gyms, s.rg || {}), places = s.places || [];
+    if (window.KSub) window.KSub.sync(s);
     const ownPl = GY[s.gym] ? null : (places.find(p => p.id === s.gym) || null);
     const gym = GY[s.gym] || (ownPl ? { n: ownPl.n, c: 'Saját hely', eq: ownPl.eq } : D.gyms.oxy);
     const gymKey = GY[s.gym] || ownPl ? s.gym : 'oxy';
@@ -492,7 +493,7 @@ class Component extends DCLogic {
       mailHref: 'mailto:?subject=' + encodeURIComponent('Edzésösszefoglaló' + (s.name ? ' – ' + s.name : '')) + '&body=' + encodeURIComponent(sumText()), shareMsg: s.shareMsg, hasShareMsg: !!s.shareMsg,
       tabs, gymName: gym.n, gymMenu, togGym: set({ gymOpen: !s.gymOpen, loginOpen: false }), gymOpen: s.gymOpen, gymExp: s.gymOpen ? 'true' : 'false', goGepek: go('gepek'),
       goNaptar: go('naptar'), goMeres: go('meres'), goEtkezes: go('etkezes'),
-      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals, ...progVals, ...chatVals,
+      togLogin: set({ loginOpen: !s.loginOpen, gymOpen: false }), hasSub: !!window.KSub && window.KSub.visible(), subTxt: window.KSub ? window.KSub.label(s) : 'Előfizetés', openSub: () => { if (window.KSub) window.KSub.open(); }, loginOpen: s.loginOpen, loginExp: s.loginOpen ? 'true' : 'false', logged: isIn, notLogged: !isIn, ...streakVals, ...ftVals, ...strVals, ...pgVals, ...progVals, ...chatVals,
       logout: () => { if (KB.on) KB.out(); }, email: s.email, onEmail: e => this.setState({ email: e.target.value }),
       muscles, spotsF, spotsB, goals, dayOpts, flagOpts, count: ids.length + ' izomcsoport kijelölve',
       dur: s.dur, durTxt: s.dur + ' perc', onDur: e => this.setState({ dur: Number(e.target.value) }),
